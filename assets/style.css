@@ -254,24 +254,36 @@ em { font-style: italic; }
 }
 .marquee--contact { background: var(--ink); color: var(--paper); border-color: var(--line-dark); }
 .marquee--contact i { color: var(--ash); }
-.contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(56px, 7vw, 100px); }
-/* IZO logo sits under the intro line; the email moves to the lower right on large screens. */
-/* The logo file has wide transparent margins; the frame crops to the visible mark. */
-.studio-logo { display: block; width: clamp(170px, 16vw, 260px); aspect-ratio: 224 / 130; overflow: hidden; margin: 8px 0 4px; }
-.studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
-@media (min-width: 900px) {
-  .contact-inner .mail-link { position: absolute; right: var(--pad); bottom: clamp(56px, 7vw, 100px); }
+.contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(48px, 6vw, 88px); }
+
+/* Top: wide title on the left, intro and the round button on the right. */
+.contact-top {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+  align-items: end; gap: 40px clamp(32px, 6vw, 96px);
 }
-@media (max-width: 899px) {
-  .contact-inner .mail-link { margin-top: 40px; }
+.contact-title {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8vw, 136px);
+  line-height: 0.92; letter-spacing: -0.02em; max-width: 11ch;
 }
-.contact-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8.5vw, 140px); line-height: 0.95; letter-spacing: -0.02em; max-width: 12ch; }
-.contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
-/* Email: condensed display type; on hover each letter rolls up to an outlined copy. */
-.mail-link {
-  display: inline-block; max-width: 100%; text-decoration: none;
+.contact-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-bottom: 0.6vw; }
+.contact-lead { color: var(--ash); font-size: 17px; line-height: 1.5; max-width: 32ch; }
+
+/* Rows: the same ruled-list language as the work index. */
+.contact-rows { list-style: none; margin-top: clamp(56px, 8vw, 120px); border-top: 1px solid var(--line-dark); }
+.c-row {
+  display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 3.2fr) minmax(0, 1.4fr);
+  align-items: center; gap: 12px 32px; padding: clamp(20px, 2.4vw, 34px) 0;
+  border-bottom: 1px solid var(--line-dark); transition: opacity 0.4s ease;
+}
+.contact-rows:hover .c-row:not(:hover) { opacity: 0.4; }
+.c-label { font-size: 14px; color: var(--ash); }
+.c-meta { font-size: 14px; color: var(--ash); justify-self: end; text-align: right; }
+
+/* Email and Instagram: condensed display type; on hover each letter rolls up to an outlined copy. */
+.roll-link {
+  display: inline-block; justify-self: start; max-width: 100%; text-decoration: none;
   font-family: var(--name); font-weight: 700; text-transform: uppercase;
-  font-size: clamp(22px, 3.2vw, 48px); line-height: 1; letter-spacing: 0.02em;
+  font-size: clamp(22px, 3vw, 46px); line-height: 1; letter-spacing: 0.02em;
 }
 .roll { display: inline-flex; flex-wrap: wrap; }
 .ch { display: inline-block; position: relative; overflow: hidden; height: 1em; line-height: 1; }
@@ -279,12 +291,15 @@ em { font-style: italic; }
 .ch > span:last-child {
   position: absolute; left: 0; top: 100%; color: transparent; -webkit-text-stroke: 1.5px var(--paper);
 }
-.mail-link:hover .ch > span, .mail-link:focus-visible .ch > span { transform: translateY(-100%); }
+.roll-link:hover .ch > span, .roll-link:focus-visible .ch > span { transform: translateY(-100%); }
+
+/* IZO logo, cropped to its visible mark (the file has wide transparent margins). */
+.studio-logo { display: block; width: clamp(84px, 7vw, 112px); aspect-ratio: 224 / 130; overflow: hidden; }
+.studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
 
 /* Buttons */
-.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 40px; }
 .btn-magnet {
-  position: relative; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%;
+  position: relative; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%;
   border: 1px solid rgba(228, 227, 222, 0.45); color: var(--paper); text-decoration: none; overflow: hidden;
   font: 500 15px/1.2 var(--sans); text-align: center; isolation: isolate;
   transition: border-color 0.4s, transform 0.5s var(--ease);
@@ -296,23 +311,35 @@ em { font-style: italic; }
 }
 .btn-label { transition: color 0.3s, transform 0.5s var(--ease); }
 .btn-magnet:hover, .btn-magnet:focus-visible { border-color: var(--paper); }
-.btn-magnet:hover .btn-fill, .btn-magnet:focus-visible .btn-fill { width: 380px; height: 380px; }
+.btn-magnet:hover .btn-fill, .btn-magnet:focus-visible .btn-fill { width: 340px; height: 340px; }
 .btn-magnet:hover .btn-label, .btn-magnet:focus-visible .btn-label { color: var(--ink); }
 .btn-copy {
-  min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(228, 227, 222, 0.3);
-  background: transparent; color: var(--paper); font: 500 15px var(--sans); cursor: pointer;
+  justify-self: end; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(228, 227, 222, 0.3);
+  background: transparent; color: var(--paper); font: 500 14px var(--sans); cursor: pointer; white-space: nowrap;
   transition: background 0.3s, color 0.3s, border-color 0.3s;
 }
 .btn-copy:hover, .btn-copy:focus-visible { border-color: var(--paper); }
 .btn-copy.is-done { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-.contact-links { margin-top: 32px; font-size: 15px; }
+
 .text-link {
   display: inline-block; font-family: var(--serif); font-style: italic; font-size: clamp(26px, 4vw, 48px); line-height: 1.1;
   text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   transition: background-size 0.5s var(--ease);
 }
 .text-link:hover { background-size: 0 1px; background-position: 100% 100%; }
-@media (max-width: 600px) { .btn-magnet { width: 132px; height: 132px; } .mail-link { font-size: 6.6vw; } }
+
+@media (max-width: 899px) {
+  .contact-top { grid-template-columns: 1fr; }
+  .contact-intro { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+@media (max-width: 640px) {
+  .c-row { grid-template-columns: 1fr; gap: 12px; }
+  .roll-link { font-size: 7.4vw; }
+  .c-meta, .btn-copy { justify-self: start; text-align: left; }
+  .c-meta { font-size: 13px; }
+  .btn-magnet { width: 124px; height: 124px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ch > span, .btn-fill, .btn-label, .btn-magnet { transition: none; }
   .trail { display: none; }
