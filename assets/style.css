@@ -204,48 +204,17 @@ em { font-style: italic; }
 .frames.is-pinned .frames-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
 .frames.is-pinned .frames-track { overflow: visible; will-change: transform; }
 
-/* ---------- about ---------- */
-.statement { background: var(--ink); color: var(--paper); padding: clamp(80px, 11vw, 170px) var(--pad) clamp(56px, 7vw, 110px); border-top: 1px solid var(--line-dark); }
-.about-grid {
-  display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.6fr);
-  gap: 48px clamp(40px, 7vw, 120px); align-items: start;
-}
-.about-meta { position: sticky; top: 32px; }
-.about-label { font-size: 14px; font-weight: 400; color: var(--ash); }
-.about-name { margin-top: 18px; font-family: var(--name); font-weight: 900; text-transform: uppercase; font-size: clamp(40px, 4.4vw, 72px); line-height: 0.88; }
-.about-name span { display: block; color: transparent; -webkit-text-stroke: 1px var(--paper); }
-.about-facts { margin-top: clamp(28px, 3.5vw, 48px); border-top: 1px solid var(--line-dark); }
-.about-facts div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line-dark); font-size: 15px; }
-.about-facts dt { color: var(--ash); font-size: 13px; padding-top: 2px; }
+/* ---------- statement ---------- */
+.statement { background: var(--ink); color: var(--paper); padding: clamp(80px, 12vw, 180px) var(--pad); }
 .statement-text {
-  font-family: var(--serif); font-size: clamp(30px, 3.9vw, 64px); line-height: 1.06; letter-spacing: -0.015em;
-  max-width: 24ch;
+  font-family: var(--serif); font-size: clamp(32px, 5.2vw, 84px); line-height: 1.04; letter-spacing: -0.015em;
+  max-width: 21ch;
 }
 .statement-text .w { transition: opacity 0.3s; }
-.about-more {
-  margin-top: clamp(28px, 3.5vw, 48px); padding-left: clamp(0px, 8vw, 140px);
-  font-size: clamp(17px, 1.35vw, 21px); line-height: 1.55; color: var(--ash); max-width: calc(40ch + 140px);
+.services {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(40px, 5vw, 72px); max-width: 900px;
 }
-.services { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(36px, 4.5vw, 64px); padding-left: clamp(0px, 8vw, 140px); }
-.services li { border: 1px solid rgba(228, 227, 222, 0.35); border-radius: 999px; padding: 8px 18px; font-size: 14px; transition: background 0.3s, color 0.3s, border-color 0.3s; }
-.services li:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-
-/* The three words from the statement, set large across the full width. */
-.about-words {
-  list-style: none; display: flex; justify-content: space-between; gap: 2vw;
-  margin-top: clamp(72px, 9vw, 140px); padding-top: clamp(20px, 2vw, 32px); border-top: 1px solid var(--line-dark);
-  font-family: var(--name); font-weight: 900; text-transform: uppercase; font-size: clamp(40px, 7.5vw, 150px); line-height: 0.85; flex-wrap: nowrap;
-}
-.about-words li { color: transparent; -webkit-text-stroke: 1px rgba(228, 227, 222, 0.6); transition: color 0.5s var(--ease), -webkit-text-stroke-color 0.5s; cursor: default; }
-.about-words li:hover { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
-@media (max-width: 899px) {
-  .about-grid { grid-template-columns: 1fr; }
-  .about-meta { position: static; }
-  .about-more, .services { padding-left: 0; }
-}
-@media (max-width: 640px) {
-  .about-words { flex-direction: column; gap: 6px; font-size: 17vw; }
-}
+.services li { border: 1px solid currentColor; border-radius: 999px; padding: 8px 18px; font-size: 15px; }
 
 /* ---------- reels ---------- */
 .reels { background: var(--ink); color: var(--paper); padding: 0 var(--pad) clamp(80px, 10vw, 140px); }
@@ -285,36 +254,24 @@ em { font-style: italic; }
 }
 .marquee--contact { background: var(--ink); color: var(--paper); border-color: var(--line-dark); }
 .marquee--contact i { color: var(--ash); }
-.contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(48px, 6vw, 88px); }
-
-/* Top: wide title on the left, intro and the round button on the right. */
-.contact-top {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
-  align-items: end; gap: 40px clamp(32px, 6vw, 96px);
+.contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(56px, 7vw, 100px); }
+/* IZO logo sits under the intro line; the email moves to the lower right on large screens. */
+/* The logo file has wide transparent margins; the frame crops to the visible mark. */
+.studio-logo { display: block; width: clamp(170px, 16vw, 260px); aspect-ratio: 224 / 130; overflow: hidden; margin: 8px 0 4px; }
+.studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
+@media (min-width: 900px) {
+  .contact-inner .mail-link { position: absolute; right: var(--pad); bottom: clamp(56px, 7vw, 100px); }
 }
-.contact-title {
-  font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8vw, 136px);
-  line-height: 0.92; letter-spacing: -0.02em; max-width: 11ch;
+@media (max-width: 899px) {
+  .contact-inner .mail-link { margin-top: 40px; }
 }
-.contact-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding-bottom: 0.6vw; }
-.contact-lead { color: var(--ash); font-size: 17px; line-height: 1.5; max-width: 32ch; }
-
-/* Rows: the same ruled-list language as the work index. */
-.contact-rows { list-style: none; margin-top: clamp(56px, 8vw, 120px); border-top: 1px solid var(--line-dark); }
-.c-row {
-  display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 3.2fr) minmax(0, 1.4fr);
-  align-items: center; gap: 12px 32px; padding: clamp(20px, 2.4vw, 34px) 0;
-  border-bottom: 1px solid var(--line-dark); transition: opacity 0.4s ease;
-}
-.contact-rows:hover .c-row:not(:hover) { opacity: 0.4; }
-.c-label { font-size: 14px; color: var(--ash); }
-.c-meta { font-size: 14px; color: var(--ash); justify-self: end; text-align: right; }
-
-/* Email and Instagram: condensed display type; on hover each letter rolls up to an outlined copy. */
-.roll-link {
-  display: inline-block; justify-self: start; max-width: 100%; text-decoration: none;
+.contact-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8.5vw, 140px); line-height: 0.95; letter-spacing: -0.02em; max-width: 12ch; }
+.contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
+/* Email: condensed display type; on hover each letter rolls up to an outlined copy. */
+.mail-link {
+  display: inline-block; max-width: 100%; text-decoration: none;
   font-family: var(--name); font-weight: 700; text-transform: uppercase;
-  font-size: clamp(22px, 3vw, 46px); line-height: 1; letter-spacing: 0.02em;
+  font-size: clamp(22px, 3.2vw, 48px); line-height: 1; letter-spacing: 0.02em;
 }
 .roll { display: inline-flex; flex-wrap: wrap; }
 .ch { display: inline-block; position: relative; overflow: hidden; height: 1em; line-height: 1; }
@@ -322,15 +279,12 @@ em { font-style: italic; }
 .ch > span:last-child {
   position: absolute; left: 0; top: 100%; color: transparent; -webkit-text-stroke: 1.5px var(--paper);
 }
-.roll-link:hover .ch > span, .roll-link:focus-visible .ch > span { transform: translateY(-100%); }
-
-/* IZO logo, cropped to its visible mark (the file has wide transparent margins). */
-.studio-logo { display: block; width: clamp(84px, 7vw, 112px); aspect-ratio: 224 / 130; overflow: hidden; }
-.studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
+.mail-link:hover .ch > span, .mail-link:focus-visible .ch > span { transform: translateY(-100%); }
 
 /* Buttons */
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 40px; }
 .btn-magnet {
-  position: relative; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%;
+  position: relative; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%;
   border: 1px solid rgba(228, 227, 222, 0.45); color: var(--paper); text-decoration: none; overflow: hidden;
   font: 500 15px/1.2 var(--sans); text-align: center; isolation: isolate;
   transition: border-color 0.4s, transform 0.5s var(--ease);
@@ -342,35 +296,23 @@ em { font-style: italic; }
 }
 .btn-label { transition: color 0.3s, transform 0.5s var(--ease); }
 .btn-magnet:hover, .btn-magnet:focus-visible { border-color: var(--paper); }
-.btn-magnet:hover .btn-fill, .btn-magnet:focus-visible .btn-fill { width: 340px; height: 340px; }
+.btn-magnet:hover .btn-fill, .btn-magnet:focus-visible .btn-fill { width: 380px; height: 380px; }
 .btn-magnet:hover .btn-label, .btn-magnet:focus-visible .btn-label { color: var(--ink); }
 .btn-copy {
-  justify-self: end; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(228, 227, 222, 0.3);
-  background: transparent; color: var(--paper); font: 500 14px var(--sans); cursor: pointer; white-space: nowrap;
+  min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(228, 227, 222, 0.3);
+  background: transparent; color: var(--paper); font: 500 15px var(--sans); cursor: pointer;
   transition: background 0.3s, color 0.3s, border-color 0.3s;
 }
 .btn-copy:hover, .btn-copy:focus-visible { border-color: var(--paper); }
 .btn-copy.is-done { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-
+.contact-links { margin-top: 32px; font-size: 15px; }
 .text-link {
   display: inline-block; font-family: var(--serif); font-style: italic; font-size: clamp(26px, 4vw, 48px); line-height: 1.1;
   text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   transition: background-size 0.5s var(--ease);
 }
 .text-link:hover { background-size: 0 1px; background-position: 100% 100%; }
-
-@media (max-width: 899px) {
-  .contact-top { grid-template-columns: 1fr; }
-  .contact-intro { flex-direction: row; flex-wrap: wrap; align-items: center; }
-}
-@media (max-width: 640px) {
-  .c-row { grid-template-columns: 1fr; gap: 12px; }
-  .roll-link { font-size: 7.4vw; }
-  .c-meta, .btn-copy { justify-self: start; text-align: left; }
-  .c-meta { font-size: 13px; }
-  .btn-magnet { width: 124px; height: 124px; }
-}
-
+@media (max-width: 600px) { .btn-magnet { width: 132px; height: 132px; } .mail-link { font-size: 6.6vw; } }
 @media (prefers-reduced-motion: reduce) {
   .ch > span, .btn-fill, .btn-label, .btn-magnet { transition: none; }
   .trail { display: none; }
