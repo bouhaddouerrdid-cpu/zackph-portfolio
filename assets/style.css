@@ -305,7 +305,7 @@ em { font-style: italic; }
   background: var(--ink); padding: 12px var(--pad); border-top: 1px solid var(--line-dark);
   font-size: 13px; color: var(--ash);
 }
-.footer-mail { padding: 8px 0; color: var(--paper); text-decoration: none; }
+.footer-mail { margin-left: auto; padding: 8px 0; color: var(--ash); text-decoration: none; }
 .footer-mail:hover, .footer-mail:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
 
