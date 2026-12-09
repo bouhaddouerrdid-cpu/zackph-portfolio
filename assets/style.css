@@ -321,7 +321,7 @@ em { font-style: italic; }
 /* ---------- footer ---------- */
 .site-footer { background: var(--ink); padding: 0 var(--pad) 12px; border-top: 1px solid var(--line-dark); overflow: hidden; }
 .site-footer p:first-child { font-size: 13px; color: var(--ash); padding: 18px 0 8px; }
-.footer-logo { display: block; width: 100%; height: auto; margin: clamp(16px, 2vw, 32px) 0 clamp(12px, 2vw, 28px); }
+
 
 /* ---------- project pages ---------- */
 .p-hero { position: relative; height: 100svh; min-height: 520px; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
