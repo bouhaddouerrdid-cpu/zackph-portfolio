@@ -255,9 +255,15 @@ em { font-style: italic; }
 .marquee--contact { background: var(--ink); color: var(--paper); border-color: var(--line-dark); }
 .marquee--contact i { color: var(--ash); }
 .contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(56px, 7vw, 100px); }
-.studio-logo { width: clamp(200px, 30vw, 440px); height: auto; margin-top: 48px; }
+/* IZO logo sits under the intro line; the email moves to the lower right on large screens. */
+/* The logo file has wide transparent margins; the frame crops to the visible mark. */
+.studio-logo { display: block; width: clamp(170px, 16vw, 260px); aspect-ratio: 224 / 130; overflow: hidden; margin: 8px 0 4px; }
+.studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
 @media (min-width: 900px) {
-  .studio-logo { position: absolute; right: var(--pad); bottom: clamp(56px, 7vw, 100px); margin: 0; }
+  .contact-inner .mail-link { position: absolute; right: var(--pad); bottom: clamp(56px, 7vw, 100px); }
+}
+@media (max-width: 899px) {
+  .contact-inner .mail-link { margin-top: 40px; }
 }
 .contact-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8.5vw, 140px); line-height: 0.95; letter-spacing: -0.02em; max-width: 12ch; }
 .contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
