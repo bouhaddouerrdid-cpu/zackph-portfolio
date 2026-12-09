@@ -1,4 +1,4 @@
-﻿/* ZACK.PH, version 2: darkroom and gallery wall.
+/* ZACK.PH, version 2: darkroom and gallery wall.
    Dark, immersive image sections (hero, frames, contact) alternate with a pale
    gallery-wall paper where the work index and statement sit. Giant condensed
    type carries the name; a fine serif carries the voice. */
@@ -259,27 +259,8 @@ em { font-style: italic; }
 /* The logo file has wide transparent margins; the frame crops to the visible mark. */
 .studio-logo { display: block; width: clamp(170px, 16vw, 260px); aspect-ratio: 224 / 130; overflow: hidden; margin: 8px 0 4px; }
 .studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
-@media (min-width: 900px) {
-  .contact-inner .mail-link { position: absolute; right: var(--pad); bottom: clamp(56px, 7vw, 100px); }
-}
-@media (max-width: 899px) {
-  .contact-inner .mail-link { margin-top: 40px; }
-}
 .contact-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8.5vw, 140px); line-height: 0.95; letter-spacing: -0.02em; max-width: 12ch; }
 .contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
-/* Email: condensed display type; on hover each letter rolls up to an outlined copy. */
-.mail-link {
-  display: inline-block; max-width: 100%; text-decoration: none;
-  font-family: var(--name); font-weight: 700; text-transform: uppercase;
-  font-size: clamp(22px, 3.2vw, 48px); line-height: 1; letter-spacing: 0.02em;
-}
-.roll { display: inline-flex; flex-wrap: wrap; }
-.ch { display: inline-block; position: relative; overflow: hidden; height: 1em; line-height: 1; }
-.ch > span { display: block; transition: transform 0.55s var(--ease); transition-delay: calc(var(--i) * 18ms); }
-.ch > span:last-child {
-  position: absolute; left: 0; top: 100%; color: transparent; -webkit-text-stroke: 1.5px var(--paper);
-}
-.mail-link:hover .ch > span, .mail-link:focus-visible .ch > span { transform: translateY(-100%); }
 
 /* Buttons */
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 40px; }
@@ -312,15 +293,20 @@ em { font-style: italic; }
   transition: background-size 0.5s var(--ease);
 }
 .text-link:hover { background-size: 0 1px; background-position: 100% 100%; }
-@media (max-width: 600px) { .btn-magnet { width: 132px; height: 132px; } .mail-link { font-size: 6.6vw; } }
+@media (max-width: 600px) { .btn-magnet { width: 132px; height: 132px; } }
 @media (prefers-reduced-motion: reduce) {
-  .ch > span, .btn-fill, .btn-label, .btn-magnet { transition: none; }
+  .btn-fill, .btn-label, .btn-magnet { transition: none; }
   .trail { display: none; }
 }
 
 /* ---------- footer ---------- */
-.site-footer { background: var(--ink); padding: 0 var(--pad) 12px; border-top: 1px solid var(--line-dark); overflow: hidden; }
-.site-footer p:first-child { font-size: 13px; color: var(--ash); padding: 18px 0 8px; }
+.site-footer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px;
+  background: var(--ink); padding: 12px var(--pad); border-top: 1px solid var(--line-dark);
+  font-size: 13px; color: var(--ash);
+}
+.footer-mail { padding: 8px 0; color: var(--paper); text-decoration: none; }
+.footer-mail:hover, .footer-mail:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
 
 /* ---------- project pages ---------- */
