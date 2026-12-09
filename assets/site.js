@@ -85,6 +85,75 @@
     light();
   }
 
+  // Contact: magnetic "Start a project" button (desktop). The fill grows from where the cursor enters.
+  const magnet = document.querySelector('.btn-magnet');
+  if (magnet && fine && !reduce) {
+    const label = magnet.querySelector('.btn-label');
+    magnet.addEventListener('mousemove', function (ev) {
+      const r = magnet.getBoundingClientRect();
+      const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+      magnet.style.transform = 'translate(' + dx * 0.25 + 'px,' + dy * 0.25 + 'px)';
+      label.style.transform = 'translate(' + dx * 0.12 + 'px,' + dy * 0.12 + 'px)';
+    });
+    magnet.addEventListener('mouseenter', function (ev) {
+      const r = magnet.getBoundingClientRect();
+      magnet.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+      magnet.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    });
+    magnet.addEventListener('mouseleave', function () { magnet.style.transform = ''; label.style.transform = ''; });
+  }
+
+  // Contact: copy the email address, with visible and spoken confirmation.
+  const copyBtn = document.querySelector('.btn-copy');
+  if (copyBtn) {
+    const copyLabel = copyBtn.querySelector('.btn-copy-label');
+    const status = document.querySelector('.copy-status');
+    let timer = null;
+    copyBtn.addEventListener('click', function () {
+      const value = copyBtn.dataset.copy;
+      function done(ok) {
+        copyLabel.textContent = ok ? 'Email copied' : value;
+        status.textContent = ok ? 'Email address copied to the clipboard.' : '';
+        copyBtn.classList.toggle('is-done', ok);
+        clearTimeout(timer);
+        timer = setTimeout(function () { copyLabel.textContent = 'Copy email'; copyBtn.classList.remove('is-done'); status.textContent = ''; }, 2200);
+      }
+      function fallback() {
+        const ta = document.createElement('textarea');
+        ta.value = value; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        ta.remove(); copyBtn.focus(); done(ok);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(function () { done(true); }, fallback);
+      } else { fallback(); }
+    });
+  }
+
+  // Contact: a trail of photographs follows the cursor across the section (desktop only).
+  const contact = document.querySelector('.contact[data-trail]');
+  if (contact && fine && !reduce) {
+    const layer = contact.querySelector('.trail');
+    const srcs = contact.dataset.trail.split('|');
+    let pool = null, k = 0, lx = null, ly = null;
+    contact.addEventListener('mousemove', function (ev) {
+      if (ev.target.closest('a, button')) return;
+      if (!pool) pool = srcs.map(function (s) { const im = new Image(); im.src = s; im.alt = ''; return im; });
+      const r = contact.getBoundingClientRect();
+      const x = ev.clientX - r.left, y = ev.clientY - r.top;
+      if (lx !== null && Math.hypot(x - lx, y - ly) < 110) return;
+      lx = x; ly = y;
+      const im = pool[k++ % pool.length].cloneNode();
+      im.style.left = x + 'px'; im.style.top = y + 'px';
+      im.style.setProperty('--r', (Math.random() * 12 - 6).toFixed(1) + 'deg');
+      im.addEventListener('animationend', function () { im.remove(); });
+      layer.appendChild(im);
+      while (layer.children.length > 8) layer.firstChild.remove();
+    });
+  }
+
   // Lightbox for project galleries. Without JavaScript, each photo link opens the large image.
   const box = document.querySelector('.lightbox');
   const shots = Array.from(document.querySelectorAll('.shot[href]'));

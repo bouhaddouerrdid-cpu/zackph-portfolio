@@ -236,7 +236,22 @@ em { font-style: italic; }
 }
 
 /* ---------- contact ---------- */
-.contact { background: var(--ink); }
+.contact { background: var(--ink); position: relative; overflow: hidden; isolation: isolate; }
+.contact-inner > * { position: relative; z-index: 1; }
+
+/* Photo trail: stills appear under the cursor and fade away (desktop only). */
+.trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.trail img {
+  position: absolute; left: 0; top: 0; width: clamp(140px, 13vw, 220px); height: auto;
+  opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(var(--r, 0deg));
+  animation: trail 1.3s var(--ease) forwards; will-change: transform, opacity;
+}
+@keyframes trail {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(var(--r)); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--r)); }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -38%) scale(0.92) rotate(var(--r)); }
+}
 .marquee--contact { background: var(--ink); color: var(--paper); border-color: var(--line-dark); }
 .marquee--contact i { color: var(--ash); }
 .contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(56px, 7vw, 100px); }
@@ -246,15 +261,56 @@ em { font-style: italic; }
 }
 .contact-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8.5vw, 140px); line-height: 0.95; letter-spacing: -0.02em; max-width: 12ch; }
 .contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
+/* Email: condensed display type; on hover each letter rolls up to an outlined copy. */
 .mail-link {
-  display: inline-block; font-family: var(--serif); font-style: italic;
-  font-size: clamp(26px, 4vw, 60px); line-height: 1.1; text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-  transition: background-size 0.5s var(--ease);
-  word-break: break-all;
+  display: inline-block; max-width: 100%; text-decoration: none;
+  font-family: var(--name); font-weight: 700; text-transform: uppercase;
+  font-size: clamp(30px, 6.2vw, 104px); line-height: 1; letter-spacing: 0.01em;
 }
-.mail-link:hover { background-size: 0 1px; background-position: 100% 100%; }
-.contact-links { margin-top: 24px; font-size: 15px; }
+.roll { display: inline-flex; flex-wrap: wrap; }
+.ch { display: inline-block; position: relative; overflow: hidden; height: 1em; line-height: 1; }
+.ch > span { display: block; transition: transform 0.55s var(--ease); transition-delay: calc(var(--i) * 18ms); }
+.ch > span:last-child {
+  position: absolute; left: 0; top: 100%; color: transparent; -webkit-text-stroke: 1.5px var(--paper);
+}
+.mail-link:hover .ch > span, .mail-link:focus-visible .ch > span { transform: translateY(-100%); }
+
+/* Buttons */
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 40px; }
+.btn-magnet {
+  position: relative; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%;
+  border: 1px solid rgba(228, 227, 222, 0.45); color: var(--paper); text-decoration: none; overflow: hidden;
+  font: 500 15px/1.2 var(--sans); text-align: center; isolation: isolate;
+  transition: border-color 0.4s, transform 0.5s var(--ease);
+}
+.btn-fill {
+  position: absolute; left: var(--mx, 50%); top: var(--my, 50%); width: 0; height: 0; z-index: -1;
+  border-radius: 50%; background: var(--paper); transform: translate(-50%, -50%);
+  transition: width 0.55s var(--ease), height 0.55s var(--ease);
+}
+.btn-label { transition: color 0.3s, transform 0.5s var(--ease); }
+.btn-magnet:hover, .btn-magnet:focus-visible { border-color: var(--paper); }
+.btn-magnet:hover .btn-fill, .btn-magnet:focus-visible .btn-fill { width: 380px; height: 380px; }
+.btn-magnet:hover .btn-label, .btn-magnet:focus-visible .btn-label { color: var(--ink); }
+.btn-copy {
+  min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(228, 227, 222, 0.3);
+  background: transparent; color: var(--paper); font: 500 15px var(--sans); cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.btn-copy:hover, .btn-copy:focus-visible { border-color: var(--paper); }
+.btn-copy.is-done { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.contact-links { margin-top: 32px; font-size: 15px; }
+.text-link {
+  display: inline-block; font-family: var(--serif); font-style: italic; font-size: clamp(26px, 4vw, 48px); line-height: 1.1;
+  text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease);
+}
+.text-link:hover { background-size: 0 1px; background-position: 100% 100%; }
+@media (max-width: 600px) { .btn-magnet { width: 132px; height: 132px; } .mail-link { font-size: 9.8vw; } }
+@media (prefers-reduced-motion: reduce) {
+  .ch > span, .btn-fill, .btn-label, .btn-magnet { transition: none; }
+  .trail { display: none; }
+}
 
 /* ---------- footer ---------- */
 .site-footer { background: var(--ink); padding: 0 var(--pad) 12px; border-top: 1px solid var(--line-dark); overflow: hidden; }
