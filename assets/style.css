@@ -321,11 +321,7 @@ em { font-style: italic; }
 /* ---------- footer ---------- */
 .site-footer { background: var(--ink); padding: 0 var(--pad) 12px; border-top: 1px solid var(--line-dark); overflow: hidden; }
 .site-footer p:first-child { font-size: 13px; color: var(--ash); padding: 18px 0 8px; }
-.footer-big {
-  font-family: var(--name); font-weight: 900; text-transform: uppercase; color: transparent;
-  -webkit-text-stroke: 1px rgba(228, 227, 222, 0.35);
-  font-size: 30.5vw; line-height: 0.8; letter-spacing: -0.01em; white-space: nowrap; margin-bottom: -2vw;
-}
+.footer-logo { display: block; width: 100%; height: auto; margin: clamp(16px, 2vw, 32px) 0 clamp(12px, 2vw, 28px); }
 
 /* ---------- project pages ---------- */
 .p-hero { position: relative; height: 100svh; min-height: 520px; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
