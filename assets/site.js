@@ -61,9 +61,19 @@
   // Statement: words light up as the reader scrolls through it.
   const st = document.querySelector('.statement-text');
   if (st && !reduce) {
-    const words = st.textContent.trim().split(/\s+/);
-    st.setAttribute('aria-label', st.textContent.trim());
-    st.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + '</span>'; }).join(' ');
+    // Screen readers get the sentence once, from a hidden copy; the animated words are decorative.
+    const text = st.textContent.trim();
+    const sr = document.createElement('span');
+    sr.className = 'visually-hidden';
+    sr.textContent = text;
+    st.textContent = '';
+    st.appendChild(sr);
+    text.split(/\s+/).forEach(function (w, i) {
+      if (i) st.appendChild(document.createTextNode(' '));
+      const s = document.createElement('span');
+      s.className = 'w'; s.setAttribute('aria-hidden', 'true'); s.textContent = w;
+      st.appendChild(s);
+    });
     const spans = st.querySelectorAll('.w');
     function light() {
       const r = st.getBoundingClientRect();
