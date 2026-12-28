@@ -1,0 +1,60 @@
+"""Checks the built pages. Run from the repository root: python -I _tools/check.py"""
+import sys, json, re, os
+from html.parser import HTMLParser
+from xml.dom import minidom
+VOID = {"area","base","br","col","embed","hr","img","input","link","meta","source","track","wbr"}
+site = sys.argv[1] if len(sys.argv) > 1 else "."; problems = []
+BASE = "https://izoproduction.pages.dev/"
+BANNED = re.compile(r"ZACK\.PH(?!_)")   # the old name; the Instagram handle @zack.ph_ stays
+class P(HTMLParser):
+    def __init__(s): super().__init__(); s.stack=[]; s.ids=[]; s.h1=0; s.imgs=[]; s.links=[]; s.title=None; s.intitle=False; s.desc=None; s.canon=None; s.ld=[]; s.inld=False; s.h1text=""; s.inh1=0; s.heads=[]
+    def handle_starttag(s, t, a):
+        a = dict(a)
+        if "id" in a: s.ids.append(a["id"])
+        if t == "h1": s.h1 += 1; s.inh1 = 1
+        if re.fullmatch(r"h[1-6]", t): s.heads.append(int(t[1]))
+        if t == "img": s.imgs.append(a)
+        if t == "a" and "href" in a: s.links.append(a["href"])
+        if t == "title": s.intitle = True
+        if t == "meta" and a.get("name") == "description": s.desc = a.get("content")
+        if t == "link" and a.get("rel") == "canonical": s.canon = a.get("href")
+        if t == "script" and a.get("type") == "application/ld+json": s.inld = True
+        if t not in VOID: s.stack.append(t)
+    def handle_endtag(s, t):
+        if t == "h1": s.inh1 = 0
+        if t in VOID: return
+        if not s.stack or s.stack[-1] != t: problems.append(f"{s.f}: unexpected </{t}> (open: {s.stack[-3:]})")
+        else: s.stack.pop()
+    def handle_data(s, d):
+        if s.intitle: s.title = d; s.intitle = False
+        if s.inld: s.ld.append(d); s.inld = False
+        if s.inh1: s.h1text += d
+files = sorted(f for f in os.listdir(site) if f.endswith(".html"))
+for f in files:
+    src = open(os.path.join(site, f), encoding="utf-8").read()
+    if BANNED.search(src): problems.append(f"{f}: old name ZACK.PH still present")
+    p = P(); p.f = f; p.feed(src)
+    if p.stack: problems.append(f"{f}: unclosed {p.stack}")
+    d = {i for i in p.ids if p.ids.count(i) > 1}
+    if d: problems.append(f"{f}: duplicate ids {d}")
+    if p.h1 != 1: problems.append(f"{f}: {p.h1} h1")
+    for prev, cur in zip(p.heads, p.heads[1:]):
+        if cur > prev + 1: problems.append(f"{f}: heading jumps h{prev}->h{cur}")
+    for im in p.imgs:
+        if "alt" not in im: problems.append(f"{f}: img without alt {im.get('src','')[-40:]}")
+        if im.get("src") and ("width" not in im or "height" not in im): problems.append(f"{f}: img without size")
+    for l in p.links:
+        if l.startswith(BASE): l = l[len(BASE):]
+        if l.startswith(("http", "mailto:", "#")): continue
+        path = l.split("#")[0]
+        if path and not os.path.exists(os.path.join(site, path)): problems.append(f"{f}: broken link {l}")
+    for blob in p.ld:
+        try: json.loads(blob)
+        except Exception as ex: problems.append(f"{f}: bad JSON-LD {ex}")
+    print(f"{f:15} title={len(p.title or ''):3} desc={len(p.desc or ''):3} canon={p.canon} ld={len(p.ld)} h1='{p.h1text.strip()[:50]}'")
+    print(f"{'':15} {p.title}")
+try:
+    doc = minidom.parse(os.path.join(site, "sitemap.xml")); print("sitemap urls", len(doc.getElementsByTagName("url")), "images", len(doc.getElementsByTagName("image:image")))
+except Exception as ex: problems.append(f"sitemap: {ex}")
+print("PROBLEMS:", problems or "none")
+sys.exit(1 if problems else 0)

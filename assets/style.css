@@ -1,4 +1,4 @@
-/* ZACK.PH, version 2: darkroom and gallery wall.
+/* IZOPROD: darkroom and gallery wall.
    Dark, immersive image sections (hero, frames, contact) alternate with a pale
    gallery-wall paper where the work index and statement sit. Giant condensed
    type carries the name; a fine serif carries the voice. */
@@ -112,7 +112,6 @@ em { font-style: italic; }
 }
 .hn { display: flex; justify-content: space-between; overflow: hidden; }
 .hn > span { display: inline-block; }
-.hn .dot { color: transparent; -webkit-text-stroke: 2px #fff; }
 @media (prefers-reduced-motion: no-preference) {
   .hn > span { transform: translateY(105%); animation: rise 1.1s var(--ease) forwards; }
   .hn > span:nth-child(2) { animation-delay: 0.06s; } .hn > span:nth-child(3) { animation-delay: 0.12s; }

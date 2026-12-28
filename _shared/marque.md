@@ -1,0 +1,17 @@
+# Marque - nom, ton et style d'IZOPROD
+
+## Nom
+- Le site s'appelle **IZOPROD** partout. L'ancien nom ZACK.PH ne doit plus apparaître.
+- Exception : `@zack.ph_` est le vrai compte Instagram. Le changer casserait le lien.
+- Le logo est l'image « IZO Production », dans la section contact.
+- Le photographe s'appelle Zakaria.
+
+## Style
+- Fond noir `#000000`, texte clair `#e4e3de`, gris pour le secondaire. Aucune couleur d'accent : les photos donnent la couleur.
+- Big Shoulders Display pour le nom, Instrument Serif pour la voix, Instrument Sans pour le reste.
+- Textes du site en anglais, courts et concrets.
+
+## Choix validés par le client
+- Pied de page : copyright à gauche, Instagram au centre, email à droite, en petit et en gris.
+- Pas de grand nom ni de grand logo dans le pied de page.
+- Contact : logo IZO sous la phrase d'introduction, puis les deux boutons.
