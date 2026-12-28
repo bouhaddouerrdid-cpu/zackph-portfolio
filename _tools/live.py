@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOSTS = ["https://izoproduction.pages.dev/", "https://bouhaddouerrdid-cpu.github.io/zackph-portfolio/"]
-PAGES = ["", "de/"]
+FILES = ["index.html", "de/index.html", "assets/style.css", "assets/site.js"]
 
 
 def fetch(u):
@@ -15,8 +15,9 @@ def fetch(u):
 
 def check(job):
     """Waits up to 90 seconds: a deployment takes about one minute."""
-    host, page = job
-    local = (ROOT / page / "index.html").read_text(encoding="utf-8").strip()
+    host, name = job
+    page = name.removesuffix("index.html")
+    local = (ROOT / name).read_text(encoding="utf-8").strip()
     end = time.time() + 90
     while True:
         try:
@@ -28,8 +29,8 @@ def check(job):
         time.sleep(5)
 
 
-with ThreadPoolExecutor() as pool:
-    results = list(pool.map(check, [(h, p) for h in HOSTS for p in PAGES]))
+with ThreadPoolExecutor(8) as pool:
+    results = list(pool.map(check, [(h, f) for h in HOSTS for f in FILES]))
 for address, why in results:
     print(f"fail: {why}" if why else "pass", address)
 sys.exit(1 if any(why for _, why in results) else 0)

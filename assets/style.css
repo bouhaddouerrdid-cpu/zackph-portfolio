@@ -266,7 +266,7 @@ em { font-style: italic; }
 .contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
 
 /* WhatsApp */
-.wa-icon { width: 20px; height: 20px; flex: none; display: block; }
+.wa-icon { flex: none; display: block; }
 .btn-wa {
   display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
   background: var(--paper); color: var(--ink); border: 1px solid var(--paper);

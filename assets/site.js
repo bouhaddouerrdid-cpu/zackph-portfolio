@@ -109,8 +109,8 @@
 
   // Contact: copy the email address, with visible and spoken confirmation.
   const copyBtn = document.querySelector('.js-copy');
-  if (copyBtn) {
-    const copyLabel = copyBtn.querySelector('.btn-copy-label');
+  const copyLabel = copyBtn && copyBtn.querySelector('.btn-copy-label');
+  if (copyLabel) {
     const status = document.querySelector('.copy-status');
     let timer = null;
     const copyText = copyLabel.textContent;
