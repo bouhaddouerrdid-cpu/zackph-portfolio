@@ -17,21 +17,24 @@
   const preview = document.querySelector('.preview');
   if (preview && fine && !reduce) {
     const pimg = preview.querySelector('img');
-    let x = 0, y = 0, cx = 0, cy = 0, raf = null;
+    let x = 0, y = 0, cx = 0, cy = 0, raf = null, leftAt = 0, loaded = false;
     function loop() {
       cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
       preview.style.transform = 'translate3d(' + (cx - preview.offsetWidth / 2) + 'px,' + (cy - preview.offsetHeight / 2) + 'px,0)';
-      raf = requestAnimationFrame(loop);
+      // Stops once the cover has faded out, so nothing runs in the background.
+      const visible = preview.classList.contains('is-on') || performance.now() - leftAt < 400;
+      raf = visible ? requestAnimationFrame(loop) : null;
     }
-    document.querySelectorAll('.index-row a').forEach(function (a) {
-      const im = new Image(); im.src = a.dataset.preview;
+    const rows = document.querySelectorAll('.index-row a');
+    rows.forEach(function (a) {
       a.addEventListener('mouseenter', function (ev) {
+        if (!loaded) { loaded = true; rows.forEach(function (r) { new Image().src = r.dataset.preview; }); }
         pimg.src = a.dataset.preview;
         if (!preview.classList.contains('is-on')) { cx = x = ev.clientX; cy = y = ev.clientY; }
         preview.classList.add('is-on');
         if (!raf) loop();
       });
-      a.addEventListener('mouseleave', function () { preview.classList.remove('is-on'); });
+      a.addEventListener('mouseleave', function () { preview.classList.remove('is-on'); leftAt = performance.now(); });
     });
     window.addEventListener('mousemove', function (ev) { x = ev.clientX; y = ev.clientY; }, { passive: true });
   }
@@ -41,8 +44,9 @@
   if (frames && fine && !reduce) {
     const track = frames.querySelector('.frames-track');
     frames.classList.add('is-pinned');
+    track.removeAttribute('tabindex');   // it no longer scrolls by itself
     function size() {
-      const dist = track.scrollWidth - window.innerWidth;
+      const dist = track.scrollWidth - document.documentElement.clientWidth;
       frames.style.height = (window.innerHeight + Math.max(dist, 0)) + 'px';
       return dist;
     }
@@ -79,13 +83,13 @@
       const r = st.getBoundingClientRect();
       const p = Math.min(Math.max((window.innerHeight * 0.85 - r.top) / (r.height + window.innerHeight * 0.35), 0), 1);
       const n = Math.round(p * spans.length);
-      spans.forEach(function (sp, i) { sp.style.opacity = i < n ? 1 : 0.18; });
+      spans.forEach(function (sp, i) { sp.style.opacity = i < n ? 1 : 0.42; });
     }
     window.addEventListener('scroll', light, { passive: true });
     light();
   }
 
-  // Contact: magnetic "Start a project" button (desktop). The fill grows from where the cursor enters.
+  // Contact: magnetic WhatsApp button (desktop). The fill grows from where the cursor enters.
   const magnet = document.querySelector('.btn-magnet');
   if (magnet && fine && !reduce) {
     const label = magnet.querySelector('.btn-label');
@@ -104,7 +108,7 @@
   }
 
   // Contact: copy the email address, with visible and spoken confirmation.
-  const copyBtn = document.querySelector('.btn-copy');
+  const copyBtn = document.querySelector('.js-copy');
   if (copyBtn) {
     const copyLabel = copyBtn.querySelector('.btn-copy-label');
     const status = document.querySelector('.copy-status');
@@ -131,6 +135,17 @@
         navigator.clipboard.writeText(value).then(function () { done(true); }, fallback);
       } else { fallback(); }
     });
+  }
+
+  // Floating WhatsApp button: hidden while another WhatsApp button or the footer is on screen.
+  const float = document.querySelector('.wa-float');
+  if (float && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
+      float.classList.toggle('is-off', seen.size > 0);
+    });
+    document.querySelectorAll('.btn-wa, .contact-inner, .site-footer').forEach(function (el) { io.observe(el); });
   }
 
   // Contact: a trail of photographs follows the cursor across the section (desktop only).
@@ -166,13 +181,17 @@
     function show(i) {
       index = (i + shots.length) % shots.length;
       const link = shots[index];
-      const alt = link.querySelector('img').alt;
-      img.src = link.href; img.alt = alt; cap.textContent = alt;
+      const thumb = link.querySelector('img'), alt = thumb.alt, shown = index, big = new Image();
+      // The gallery photo shows at once; the large one replaces it when it has loaded.
+      img.src = thumb.currentSrc || thumb.src; img.alt = alt;
+      big.onload = function () { if (box.open && index === shown) img.src = big.src; };
+      big.src = link.href;
+      cap.textContent = alt;
       count.textContent = (index + 1) + ' / ' + shots.length;
       new Image().src = shots[(index + 1) % shots.length].href;
     }
     shots.forEach(function (link, i) {
-      link.addEventListener('click', function (ev) { ev.preventDefault(); opener = link; show(i); box.showModal(); });
+      link.addEventListener('click', function (ev) { ev.preventDefault(); opener = link; box.showModal(); show(i); });
     });
     box.querySelector('.lb-prev').addEventListener('click', function () { show(index - 1); });
     box.querySelector('.lb-next').addEventListener('click', function () { show(index + 1); });
@@ -183,13 +202,13 @@
     });
     box.addEventListener('click', function (ev) { if (ev.target === box || ev.target.tagName === 'FIGURE') box.close(); });
     let sx = null;
-    box.addEventListener('touchstart', function (ev) { sx = ev.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchstart', function (ev) { sx = ev.touches.length === 1 ? ev.touches[0].clientX : null; }, { passive: true });
     box.addEventListener('touchend', function (ev) {
       if (sx === null) return;
       const dx = ev.changedTouches[0].clientX - sx;
       if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
       sx = null;
     });
-    box.addEventListener('close', function () { img.removeAttribute('src'); if (opener) opener.focus(); });
+    box.addEventListener('close', function () { if (box.open) return; img.removeAttribute('src'); if (opener) opener.focus(); });
   }
 })();

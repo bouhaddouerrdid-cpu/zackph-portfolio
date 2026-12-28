@@ -12,6 +12,7 @@ globals().update({k: v for k, v in g.items() if not k.startswith("__")})
 OUT = Path(sys.argv[1])
 
 import hashlib
+from datetime import date
 from urllib.parse import quote
 
 LANGS = ("en", "de")
@@ -35,6 +36,30 @@ def address(slug="", lang=None):
     return ("de/" if (lang or LANG) == "de" else "") + slug
 
 
+WA_ICON = ('<svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>')
+
+# Per page: the button, and the first line of the message it prepares in WhatsApp.
+ASK = {
+    "home": ("Plan a shoot", "Hi Zakaria, I saw your portfolio and I'd like to plan a shoot."),
+    "portrait": ("Plan a portrait shoot", "Hi Zakaria, I saw your portraits and I'd like to plan a portrait shoot."),
+    "fashion": ("Plan a fashion shoot", "Hi Zakaria, I saw your fashion work and I'd like to plan a fashion shoot."),
+    "cinematic": ("Plan a night shoot", "Hi Zakaria, I saw After Midnight and I'd like to plan a night shoot."),
+    "brand": ("Plan a brand shoot", "Hi Zakaria, I saw your commercial work and I'd like to plan a shoot for my brand."),
+    "film": ("Plan a film project", "Hi Zakaria, I saw your films and I'd like to plan a video project."),
+}
+
+
+def whatsapp(page):
+    """WhatsApp link with a message ready to complete."""
+    text = "\n".join([t(ASK[page][1]), "", t("Idea:"), t("Date:"), t("Place:")])
+    return f"https://wa.me/{''.join(c for c in PHONE if c.isdigit())}?text={quote(text)}"
+
+
+def ask_button(page):
+    return (f'<a class="btn-wa" href="{whatsapp(page)}" target="_blank" rel="noopener">{WA_ICON}'
+            f'<span>{t(ASK[page][0])}<span class="visually-hidden"> {t("on WhatsApp")}</span></span></a>')
+
+
 def mailto():
     return f"mailto:{EMAIL}?subject={quote(t('Project enquiry'))}"
 
@@ -52,7 +77,7 @@ NEW_HERO = ("9uP7JNfTYxFQbO3jyl6FgSuWa0.jpeg", 4000, 6000,
             "Woman with dark hair in a black coat and leather gloves leaning back in a car seat at night")
 CARD_COVERS = {
     "portrait": ("8PKhQpruzPmkLIXiMoFa73WZThQ.jpg", 3821, 6795,
-                 "Woman in a red scarf and long black skirt leaning against a railing by the river"),
+                 "Woman in a red jacket and long black skirt leaning back from a railing by the river"),
     "cinematic": ("Z3Q82CztZ5jKXcLd9J9uVPWnA.jpg", 4672, 7008,
                   "Woman in red strappy lingerie lying back on a red velvet sofa"),
     "film": ("8But5JYbeSg787jWfiesWlico0.jpeg", 4000, 6000,
@@ -84,14 +109,16 @@ BASE = "https://izoproduction.pages.dev/"
 STUDIO = "IZOPROD"
 PERSON = {"@type": "Person", "@id": BASE + "#zakaria", "name": "Zakaria",
           "jobTitle": "Photographer and filmmaker",
-          "url": BASE, "email": f"mailto:{EMAIL}",
+          "url": BASE, "email": f"mailto:{EMAIL}", "telephone": PHONE.replace(" ", ""),
           "address": {"@type": "PostalAddress", "addressCountry": "DE"},
           "worksFor": {"@id": BASE + "#studio"},
           "knowsAbout": ["Portrait photography", "Fashion photography", "Cinematic photography",
                          "Commercial photography", "Product photography", "Music videos", "Short films"],
           "sameAs": [INSTAGRAM]}
 ORG = {"@type": "Organization", "@id": BASE + "#studio", "name": STUDIO,
-       "alternateName": "IZO Production", "url": BASE, "email": EMAIL,
+       "alternateName": "IZO Production", "url": BASE, "email": EMAIL, "telephone": PHONE.replace(" ", ""),
+       "contactPoint": {"@type": "ContactPoint", "contactType": "bookings", "telephone": PHONE.replace(" ", ""),
+                        "email": EMAIL},
        "logo": url("GSMKHMOrQF8o7cNlKEnWOIiOms.png", 1024), "sameAs": [INSTAGRAM]}
 
 
@@ -166,6 +193,7 @@ def head(title, desc, og_img, page, slug="", ld=None, root=""):
 <meta name="twitter:image" content="{url(og_img[0], 2048)}">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://framerusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -181,12 +209,13 @@ def head(title, desc, og_img, page, slug="", ld=None, root=""):
 def language_link(slug, root):
     """Link to the same page in the other language."""
     if LANG == "de":
-        return f'<li><a href="../{slug}" hreflang="en" lang="en" aria-label="English version">EN</a></li>'
+        return f'<li><a href="{BASE if root else "../" + slug}" hreflang="en" lang="en" aria-label="English version">EN</a></li>'
     return f'<li><a href="{root or "./"}de/{slug}" hreflang="de" lang="de" aria-label="Deutsche Version">DE</a></li>'
 
 
 def header(current, over=False, root="", slug=""):
-    cur = ' aria-current="page"'
+    # "page" is the page itself; a project page only belongs to Work, so it gets "true".
+    cur = f' aria-current="{"page" if current == "Film" else "true"}"'
     links = "".join(
         f'<li><a href="{root or "./"}{h}"{cur if lbl == current else ""}>{t(lbl)}</a></li>'
         for h, lbl in NAV) + language_link(slug, root)
@@ -215,21 +244,23 @@ def trail_urls():
     return "|".join(url(p[0], 512) for p in picks)
 
 
-def contact_block():
+def contact_block(page):
     return f"""<section class="contact" id="contact" aria-labelledby="contact-title" data-trail="{trail_urls()}">
   {marquee(["Let's make something", "Available for commissions", "Germany and beyond"], "marquee--contact")}
   <div class="trail" aria-hidden="true"></div>
   <div class="contact-inner">
     <h2 class="contact-title" id="contact-title">{t("Let's bring your <em>vision</em> to life.")}</h2>
-    <p class="contact-lead">{t("Tell me about the idea, the date and where you'd like to shoot.")}</p>
+    <p class="contact-lead">{t("Tell me about the idea, the date and where you'd like to shoot.")}<br><a class="contact-phone" href="{whatsapp(page)}" target="_blank" rel="noopener">WhatsApp {PHONE.replace(" ", "&nbsp;")}</a></p>
     <span class="studio-logo"><img src="{url('GSMKHMOrQF8o7cNlKEnWOIiOms.png', 1024)}" width="1563" height="1563" alt="{t("IZO Production logo")}" loading="lazy"></span>
     <div class="contact-actions">
-      <a class="btn-magnet" href="{mailto()}"><span class="btn-fill" aria-hidden="true"></span><span class="btn-label">{t("Start a project")}</span></a>
-      <button class="btn-copy" type="button" data-copy="{EMAIL}" data-done="{t("Email copied")}" data-status="{t("Email address copied to the clipboard.")}"><span class="btn-copy-label">{t("Copy email")}</span></button>
+      <a class="btn-magnet" href="{whatsapp(page)}" target="_blank" rel="noopener"><span class="btn-fill" aria-hidden="true"></span><span class="btn-label">{WA_ICON}{t("Write on WhatsApp")}</span></a>
+      <a class="btn-copy" href="{mailto()}">{t("Send an email")}</a>
+      <button class="btn-copy js-copy" type="button" data-copy="{EMAIL}" data-done="{t("Email copied")}" data-status="{t("Email address copied to the clipboard.")}"><span class="btn-copy-label">{t("Copy email")}</span></button>
       <span class="copy-status visually-hidden" role="status"></span>
     </div>
   </div>
 </section>
+<a class="wa-float" href="{whatsapp(page)}" target="_blank" rel="noopener" aria-label="{t("Write on WhatsApp")}">{WA_ICON}</a>
 """
 
 
@@ -308,6 +339,7 @@ def home():
     <p>{t("Based in Germany")}</p>
   </div>
   <p class="hero-line">{t("<em>Cinematic visuals.</em><br>Authentic stories.")}</p>
+  <div class="hero-cta">{ask_button("home")}</div>
   <h1 class="hero-name" id="hero-title">
     <span class="visually-hidden">IZOPROD, {t("photographer and filmmaker in Germany")}</span>
     <span class="hn" aria-hidden="true"><span>I</span><span>Z</span><span>O</span><span>P</span><span>R</span><span>O</span><span>D</span></span>
@@ -331,7 +363,7 @@ def home():
       <h2 id="frames-title">{t("Frames")}</h2>
       <p>{t("Twelve stills from the archive.")}</p>
     </div>
-    <ul class="frames-track">{frames}</ul>
+    <ul class="frames-track" tabindex="0" aria-labelledby="frames-title">{frames}</ul>
   </div>
 </section>
 
@@ -351,7 +383,7 @@ def home():
   </div>
   <ul class="reel-list">{reels}</ul>
 </section>
-{contact_block()}
+{contact_block("home")}
 </main>
 """
     body += footer()
@@ -374,7 +406,7 @@ SEO = {
     "brand": ("Commercial & Product Photographer in Germany | IZOPROD",
               "Commercial photography in Germany by IZOPROD: products, food, venues, events and "
               "trade fairs photographed for brands, with a cinematic, editorial look."),
-    "film": ("Music Video & Short Film Maker in Germany | IZOPROD",
+    "film": ("Music Video Filmmaker in Germany | In Motion | IZOPROD",
              "In Motion: music videos, short films and reels by IZOPROD, a filmmaker based in "
              "Germany. Watch a night drive sequence and a music video excerpt."),
 }
@@ -444,6 +476,7 @@ def project_page(i, p):
     <div>
       <p class="p-lead">{e(t(p["intro"]))}</p>
       <p class="p-note">{t(p["note"])}</p>
+      <p class="p-cta">{ask_button(p["slug"])}</p>
     </div>
   </div>
   {content}
@@ -455,7 +488,7 @@ def project_page(i, p):
     {img(cover(nxt), "100vw", cls="next-img")}
   </a>
 </nav>
-{contact_block()}
+{contact_block(p["slug"])}
 </main>
 """
     if p["photos"] is not None:
@@ -476,13 +509,14 @@ def not_found():
     # two hosts, so every link and asset uses the full public address.
     r = BASE
     og = (OG_HOME[0], OG_HOME[1], OG_HOME[2], "Photograph by IZOPROD")
-    body = head("Page not found | IZOPROD", "This page doesn't exist.", og, "404", root=r)
-    body += header("", root=r)
+    home_url = BASE + address()
+    body = head(f"{t('Page not found')} | IZOPROD", t("This page doesn't exist."), og, "404", root=r)
+    body += header("", root=home_url)
     body += f"""<main id="main" class="nf">
   <p class="nf-code" aria-hidden="true">404</p>
-  <h1>This page doesn't exist.</h1>
-  <p>The link may be old or mistyped.</p>
-  <a class="text-link" href="{r}#work">Back to the work</a>
+  <h1>{t("This page doesn't exist.")}</h1>
+  <p>{t("The link may be old or mistyped.")}</p>
+  <a class="text-link" href="{home_url}#work">{t("Back to the work")}</a>
 </main>
 """
     body += footer(root=r)
@@ -514,14 +548,13 @@ def robots():
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n")
 
 
-BUILD_DATE = "2026-12-28"
+BUILD_DATE = date.today().isoformat()
 
 for LANG in LANGS:
     home()
     for i, p in enumerate(PROJECTS):
         project_page(i, p)
-LANG = "en"
-not_found()
+    not_found()
 sitemap()
 robots()
 print("built", OUT)

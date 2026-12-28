@@ -6,6 +6,14 @@ DE = {}
 
 # ---------- buttons, titles and short texts ----------
 DE.update({
+    "This page doesn't exist.":
+        'Diese Seite gibt es nicht.',
+    'The link may be old or mistyped.':
+        'Der Link ist vielleicht veraltet oder falsch geschrieben.',
+    'Back to the work':
+        'Zurück zu den Projekten',
+    'Page not found':
+        'Seite nicht gefunden',
     'Skip to content':
         'Zum Inhalt springen',
     'Main':
@@ -34,8 +42,42 @@ DE.update({
         'Bringen wir deine <em>Vision</em> zum Leben.',
     "Tell me about the idea, the date and where you'd like to shoot.":
         'Erzähl mir von der Idee, vom Termin und vom Ort.',
-    'Start a project':
-        'Projekt starten',
+    'Write on WhatsApp':
+        'Auf WhatsApp schreiben',
+    'on WhatsApp':
+        'auf WhatsApp',
+    'Send an email':
+        'E-Mail senden',
+    'Idea:':
+        'Idee:',
+    'Date:':
+        'Termin:',
+    'Place:':
+        'Ort:',
+    'Plan a shoot':
+        'Shooting anfragen',
+    'Plan a portrait shoot':
+        'Portrait-Shooting anfragen',
+    'Plan a fashion shoot':
+        'Mode-Shooting anfragen',
+    'Plan a night shoot':
+        'Nacht-Shooting anfragen',
+    'Plan a brand shoot':
+        'Shooting für deine Marke anfragen',
+    'Plan a film project':
+        'Filmprojekt anfragen',
+    "Hi Zakaria, I saw your portfolio and I'd like to plan a shoot.":
+        'Hallo Zakaria, ich habe dein Portfolio gesehen und möchte ein Shooting anfragen.',
+    "Hi Zakaria, I saw your portraits and I'd like to plan a portrait shoot.":
+        'Hallo Zakaria, ich habe deine Portraits gesehen und möchte ein Portrait-Shooting anfragen.',
+    "Hi Zakaria, I saw your fashion work and I'd like to plan a fashion shoot.":
+        'Hallo Zakaria, ich habe deine Modefotos gesehen und möchte ein Mode-Shooting anfragen.',
+    "Hi Zakaria, I saw After Midnight and I'd like to plan a night shoot.":
+        'Hallo Zakaria, ich habe After Midnight gesehen und möchte ein Nacht-Shooting anfragen.',
+    "Hi Zakaria, I saw your commercial work and I'd like to plan a shoot for my brand.":
+        'Hallo Zakaria, ich habe deine Werbefotos gesehen und möchte ein Shooting für meine Marke anfragen.',
+    "Hi Zakaria, I saw your films and I'd like to plan a video project.":
+        'Hallo Zakaria, ich habe deine Filme gesehen und möchte ein Videoprojekt anfragen.',
     'Copy email':
         'E-Mail kopieren',
     'Email copied':
@@ -154,8 +196,8 @@ DE.update({
 DE.update({
     'Portraits shaped by natural light and quiet expression.':
         'Portraits, geprägt von natürlichem Licht und leisem Ausdruck.',
-    'Portrait photography on location in Germany: on riverside promenades, in underpasses, on cobblestones and beside parked cars. The light is soft or low and the city stays in the frame, so each portrait keeps a sense of place. For styled shoots, see the <a href="fashion">fashion photography</a>. For portraits after dark, see <a href="cinematic">After Midnight</a>.':
-        'Portraitfotografie an echten Orten in Deutschland: an Uferpromenaden, in Unterführungen, auf Kopfsteinpflaster und neben geparkten Autos. Das Licht ist weich oder steht tief, und die Stadt bleibt im Bild, so behält jedes Portrait seinen Ort. Gestylte Shootings zeigt die <a href="fashion">Modefotografie</a>. Portraits nach Einbruch der Dunkelheit findest du in <a href="cinematic">After Midnight</a>.',
+    'Portrait photography on location in Germany: on riverside promenades, in underpasses, on cobblestones and on city steps. The light is soft or low and the city stays in the frame, so each portrait keeps a sense of place. For styled shoots, see the <a href="fashion">fashion photography</a>. For portraits after dark, see <a href="cinematic">After Midnight</a>.':
+        'Portraitfotografie an echten Orten in Deutschland: an Uferpromenaden, in Unterführungen, auf Kopfsteinpflaster und auf Treppen in der Stadt. Das Licht ist weich oder steht tief, und die Stadt bleibt im Bild, so behält jedes Portrait seinen Ort. Gestylte Shootings zeigt die <a href="fashion">Modefotografie</a>. Portraits nach Einbruch der Dunkelheit findest du in <a href="cinematic">After Midnight</a>.',
     'Fashion and styling stories shot on location in the city.':
         'Mode- und Stylingstrecken, fotografiert mitten in der Stadt.',
     'Fashion and editorial photography in German cities: black suits against glass facades, white faux fur on cobblestones, puffer jackets on busy streets, a red handbag on an orange court. The same approach works for lookbooks, editorials and model portfolios. For quieter work, see the <a href="portrait">portrait photography</a>.':
@@ -190,8 +232,8 @@ DE.update({
         'Frau mit dunklen Locken hält eine Hand an die Schläfe, eine rote Jacke über den Schultern',
     'Woman with curly braided hair looking back over her shoulder in a red jacket, city towers behind her':
         'Frau mit lockigen Flechtzöpfen in roter Jacke blickt über die Schulter zurück, hinter ihr Hochhäuser',
-    'Young woman with long brown hair in a black strappy top standing by a slatted wooden wall':
-        'Junge Frau mit langen braunen Haaren in schwarzem Trägertop vor einer Wand aus Holzlatten',
+    'Young woman with long brown hair in a black strappy top sitting on outdoor steps beside a metal railing':
+        'Junge Frau mit langen braunen Haaren in schwarzem Trägertop sitzt auf einer Außentreppe neben einem Metallgeländer',
     'Woman in a black top and grey trousers sitting on a metal railing under a tree':
         'Frau in schwarzem Top und grauer Hose sitzt unter einem Baum auf einem Metallgeländer',
     'Woman with a shaved head and sunglasses in a black shirt dress walking across cobblestones':
@@ -208,16 +250,16 @@ DE.update({
         'Frau mit kurzen blonden Locken in grünem Top lacht mit geschlossenen Augen',
     'Woman with dark curly hair in a patterned silk headscarf and red top against a blue sky':
         'Frau mit dunklen Locken, gemustertem Seidenkopftuch und rotem Top vor blauem Himmel',
-    'Young woman with long brown hair in a black strappy top looking straight at the camera beside a fence':
-        'Junge Frau mit langen braunen Haaren in schwarzem Trägertop neben einem Zaun, Blick direkt in die Kamera',
-    'Woman in a black crop top and light jeans looking back over her shoulder against a beige wall':
-        'Frau in schwarzem Crop-Top und heller Jeans blickt vor einer beigen Wand über die Schulter zurück',
-    'Blonde woman in oversized black sunglasses and a ribbon choker holding a car door':
-        'Blonde Frau mit großer schwarzer Sonnenbrille und Schleifen-Choker hält eine Autotür',
+    'Young woman with long brown hair in a black strappy top on outdoor steps, looking straight at the camera':
+        'Junge Frau mit langen braunen Haaren in schwarzem Trägertop auf einer Außentreppe, Blick direkt in die Kamera',
+    'Woman in a black crop top and light denim looking back over her shoulder against a beige wall':
+        'Frau in schwarzem Crop-Top und hellem Denim blickt vor einer beigen Wand über die Schulter zurück',
+    'Blonde woman in oversized black sunglasses and a ribbon choker holding a black handbag over her shoulder':
+        'Blonde Frau mit großer schwarzer Sonnenbrille und Schleifen-Choker hält eine schwarze Handtasche über der Schulter',
     'Blonde woman adjusting her sunglasses inside a car, the frame streaked with motion blur':
         'Blonde Frau rückt im Auto ihre Sonnenbrille zurecht, das Bild von Bewegungsunschärfe durchzogen',
-    'Blonde woman in black sunglasses and a ribbon choker tilting her head back beside a car':
-        'Blonde Frau mit schwarzer Sonnenbrille und Schleifen-Choker legt neben einem Auto den Kopf in den Nacken',
+    'Blonde woman in a ribbon choker touching her black sunglasses, a black handbag over her shoulder':
+        'Blonde Frau mit Schleifen-Choker fasst an ihre schwarze Sonnenbrille, eine schwarze Handtasche über der Schulter',
     'Woman with red hair in a black sleeveless dress leaning on a railing in a warmly lit hall':
         'Frau mit roten Haaren in ärmellosem schwarzem Kleid lehnt in einer warm beleuchteten Halle an einem Geländer',
     'Close-up of a woman with long red hair looking into the camera in soft warm light':
@@ -252,8 +294,8 @@ DE.update({
         'Blonde Frau mit Sonnenbrille und schwarzem Outfit posiert in einem Türrahmen',
     'Blonde woman in sunglasses and a black jacket with her hands on her hips in a parking garage':
         'Blonde Frau mit Sonnenbrille und schwarzer Jacke, die Hände in den Hüften, in einem Parkhaus',
-    'Woman in a beige top and long black skirt on outdoor steps beside a metal railing':
-        'Frau in beigem Top und langem schwarzem Rock auf einer Außentreppe neben einem Metallgeländer',
+    'Woman in an olive vest and long black skirt on outdoor steps, one hand on a metal railing':
+        'Frau in olivgrüner Weste und langem schwarzem Rock auf einer Außentreppe, eine Hand am Metallgeländer',
     'Blonde woman in a white faux-fur coat standing on a cobblestone street':
         'Blonde Frau in weißem Kunstfellmantel auf einer Straße mit Kopfsteinpflaster',
     'Woman with a blonde ponytail in dark sunglasses and a black shirt, a glass facade reflecting blue sky behind her':
@@ -264,8 +306,8 @@ DE.update({
         'Mann in beigem Hemd setzt neben einer Steinsäule eine Sonnenbrille auf',
     'Young man in a black jacket standing on a busy city street':
         'Junger Mann in schwarzer Jacke auf einer belebten Straße',
-    'Woman in a black dress lying on a grassy slope, white shoes beside her':
-        'Frau in schwarzem Kleid liegt auf einer Wiese am Hang, neben ihr weiße Schuhe',
+    'Woman in a black dress reclining on a grassy slope, a white handbag beside her':
+        'Frau in schwarzem Kleid liegt zurückgelehnt auf einer Wiese am Hang, neben ihr eine weiße Handtasche',
     'Woman in a black dress sitting on wide stone steps with a white handbag':
         'Frau in schwarzem Kleid sitzt mit weißer Handtasche auf breiten Steinstufen',
     'Woman with red hair in a black dress holding a pair of sunglasses':
@@ -290,8 +332,8 @@ DE.update({
         'Schwarz-Weiß-Portrait eines Mannes mit blondierten Haaren in weißem Tanktop, das Kinn auf der Hand',
     'Woman in a black dress lounging on the grass in front of a building':
         'Frau in schwarzem Kleid liegt vor einem Gebäude auf dem Rasen',
-    'Black-and-white photo of a woman resting her head on her hand, eyes closed':
-        'Schwarz-Weiß-Foto einer Frau, die mit geschlossenen Augen den Kopf auf die Hand stützt',
+    'Black-and-white photo of a woman with her hands around her face, eyes closed':
+        'Schwarz-Weiß-Foto einer Frau mit geschlossenen Augen, die Hände um das Gesicht gelegt',
     'Bartender with curly blond hair behind a bar lit in green':
         'Barkeeper mit blonden Locken hinter einer grün beleuchteten Bar',
     'Woman pouring drinks at a stand at a trade fair':
@@ -304,30 +346,30 @@ DE.update({
         'Schwarz-Weiß-Portrait einer lächelnden Frau mit langen dunklen Haaren',
     'Woman in a green top with a hand in her hair, lit in green against a dark wall':
         'Frau in grünem Top mit einer Hand im Haar, grün beleuchtet vor dunkler Wand',
-    'Zenco wooden aroma diffuser beside its white gift box on a white background':
-        'Aroma-Diffuser aus Holz von Zenco neben der weißen Geschenkbox auf weißem Hintergrund',
+    'Wooden base of a Zenco diffuser on its white gift box, the glass part beside it':
+        'Holzsockel eines Zenco-Diffusers auf der weißen Geschenkbox, daneben der Glasaufsatz',
     'Smiling woman in green medical scrubs with dental loupes standing in a doorway':
         'Lächelnde Frau in grüner Praxiskleidung mit Lupenbrille in einem Türrahmen',
     'Woman in a grey top showing a tattooed forearm and silver bracelets':
         'Frau in grauem Top zeigt einen tätowierten Unterarm und silberne Armbänder',
     'Glass and wood aroma diffuser with a black lid on a white background':
         'Aroma-Diffuser aus Glas und Holz mit schwarzem Deckel auf weißem Hintergrund',
-    'Toasted flatbread sandwiches with olives and tomatoes on a white plate':
-        'Geröstete Fladenbrot-Sandwiches mit Oliven und Tomaten auf einem weißen Teller',
-    'Golden pastry with olives and fruit on a plate against a black background':
-        'Goldbraunes Gebäck mit Oliven und Obst auf einem Teller vor schwarzem Hintergrund',
+    'Filled flatbread with salad, black olives and tomatoes on a white plate':
+        'Gefülltes Fladenbrot mit Salat, schwarzen Oliven und Tomaten auf einem weißen Teller',
+    'Sliced flatbread with black olives and vegetables on a white plate against a black background':
+        'Aufgeschnittenes Fladenbrot mit schwarzen Oliven und Gemüse auf einem weißen Teller vor schwarzem Hintergrund',
     'Bowl of red pepper stew with olives, served with toasted bread':
         'Schale mit rotem Paprikaeintopf und Oliven, dazu geröstetes Brot',
-    'Person holding up a white sneaker in a shoe shop':
-        'Person hält in einem Schuhgeschäft einen weißen Sneaker hoch',
+    'Person holding a white sneaker and a black sneaker in a shoe shop':
+        'Person hält in einem Schuhgeschäft einen weißen und einen schwarzen Sneaker',
     'Cup of coffee with latte art on a dark round cafe table, seen from above':
         'Tasse Kaffee mit Latte Art auf einem dunklen runden Cafétisch, von oben fotografiert',
-    'Two people talking outside a restaurant entrance in an old city building':
-        'Zwei Menschen unterhalten sich vor dem Eingang eines Restaurants in einem Altbau',
-    'Man in a black tank top drinking from a can at a busy trade fair':
-        'Mann in schwarzem Tanktop trinkt auf einer vollen Messe aus einer Dose',
-    'Exhibitor in a red cap at a trade fair stand':
-        'Aussteller mit roter Kappe an einem Messestand',
+    'Two people drinking coffee outside a cafe entrance in an old city building':
+        'Zwei Menschen trinken Kaffee vor dem Eingang eines Cafés in einem Altbau',
+    'Man in a black tank top taking a drink at a busy trade fair':
+        'Mann in schwarzem Tanktop trinkt auf einer vollen Messe',
+    'Exhibitor with bright red hair at a trade fair stand':
+        'Aussteller mit leuchtend roten Haaren an einem Messestand',
     'Woman in green medical scrubs smiling with her hands on her hips in a doorway':
         'Frau in grüner Praxiskleidung lächelt mit den Händen in den Hüften in einem Türrahmen',
     'Blonde woman in a cream knit turtleneck and long earrings, a second face softly blurred beside her':
@@ -336,20 +378,20 @@ DE.update({
         'Frau in grauem Top berührt den Anhänger ihrer Halskette, am Handgelenk silberne Armbänder',
     'Open Zenco gift box with a wooden diffuser and accessories inside':
         'Geöffnete Geschenkbox von Zenco mit Diffuser aus Holz und Zubehör',
-    'Zenco box beside an open case holding a black device':
-        'Zenco-Box neben einem offenen Etui mit einem schwarzen Gerät',
-    'Pastry with olives and fruit on a black table, salt and pepper mills beside it':
-        'Gebäck mit Oliven und Obst auf einem schwarzen Tisch, daneben Salz- und Pfeffermühle',
+    'Zenco gift box beside an open case with a glass attachment inside':
+        'Zenco-Geschenkbox neben einem offenen Etui mit einem Glasaufsatz',
+    'Filled flatbread with olives and vegetables on a black table, salt and pepper mills beside it':
+        'Gefülltes Fladenbrot mit Oliven und Gemüse auf einem schwarzen Tisch, daneben Salz- und Pfeffermühle',
     'Omelette with salad and tomatoes on a plate next to salt and pepper mills':
         'Omelett mit Salat und Tomaten auf einem Teller neben Salz- und Pfeffermühle',
-    'Person in a black hooded jacket inside a brightly lit shop':
-        'Person in schwarzer Kapuzenjacke in einem hell beleuchteten Geschäft',
+    'Person in a black jacket and hat sitting in a shop behind an orange shopping bag':
+        'Person mit schwarzer Jacke und Hut sitzt in einem Geschäft hinter einer orangefarbenen Einkaufstasche',
     'Hands holding a black sneaker up to the camera':
         'Hände halten einen schwarzen Sneaker in die Kamera',
     'Visitors talking at a crowded trade fair stand':
         'Besucher im Gespräch an einem vollen Messestand',
-    'Visitors walking through a trade fair hall under pink lighting':
-        'Besucher gehen unter pinkem Licht durch eine Messehalle',
+    'Visitors standing at a trade fair stand under pink lighting':
+        'Besucher an einem Messestand unter pinkem Licht',
     'Two women in black lace outfits posing by a neon-lit window':
         'Zwei Frauen in schwarzen Spitzenoutfits posieren an einem Fenster im Neonlicht',
     'Woman with a choker and a black crop top posing at a brightly lit event':
@@ -364,8 +406,8 @@ DE.update({
         'Frau mit weißer Cat-Eye-Sonnenbrille und weißem Kunstfellmantel hockt vor einer grünen Graffitiwand',
     'Woman with dark hair in a black coat and leather gloves leaning back in a car seat at night':
         'Frau mit dunklen Haaren, schwarzem Mantel und Lederhandschuhen lehnt sich nachts im Autositz zurück',
-    'Woman in a red scarf and long black skirt leaning against a railing by the river':
-        'Frau mit rotem Schal und langem schwarzem Rock lehnt am Fluss an einem Geländer',
+    'Woman in a red jacket and long black skirt leaning back from a railing by the river':
+        'Frau mit roter Jacke und langem schwarzem Rock lehnt sich am Fluss von einem Geländer zurück',
     'Woman in red strappy lingerie lying back on a red velvet sofa':
         'Frau in roter Riemchen-Lingerie liegt auf einem roten Samtsofa',
     'Woman with dark hair in a black jacket in front of large illuminated letters':

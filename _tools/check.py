@@ -59,7 +59,7 @@ for f in files:
         if path.endswith(".html"): problems.append(f"{f}: {l} redirects on Cloudflare, drop .html")
         if path and not os.path.splitext(path)[1]: path += ".html"
         if path and not os.path.exists(os.path.join(site, path)): problems.append(f"{f}: broken link {l}")
-    if f != "404.html":
+    if not f.endswith("404.html"):
         if not 30 <= len(p.title or "") <= 60: problems.append(f"{f}: title is {len(p.title or '')} characters, aim for 30-60")
         if not 110 <= len(p.desc or "") <= 160: problems.append(f"{f}: description is {len(p.desc or '')} characters, aim for 110-160")
         want = BASE + (f[:-10] if f.endswith("index.html") else f[:-5])

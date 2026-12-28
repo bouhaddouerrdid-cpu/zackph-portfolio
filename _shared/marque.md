@@ -15,4 +15,5 @@
 ## Choix validés par le client
 - Pied de page : copyright à gauche, Instagram au centre, email à droite, en petit et en gris.
 - Pas de grand nom ni de grand logo dans le pied de page.
-- Contact : logo IZO sous la phrase d'introduction, puis les deux boutons.
+- Contact : logo IZO sous la phrase d'introduction, puis trois boutons : WhatsApp (principal), envoyer un email, copier l'email.
+- WhatsApp est l'appel à l'action du site : bouton sur l'accueil, sur chaque page projet et dans la section contact, plus un bouton flottant caché quand un autre est visible. Le message préparé change selon la page (`ASK` dans `../_tools/build.py`).

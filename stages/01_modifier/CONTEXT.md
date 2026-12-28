@@ -6,7 +6,7 @@ One job: appliquer la demande à la source, puis régénérer les pages.
 - Working (this run): la demande du client
 - Reference (every run): `../../_shared/marque.md`
 - Selon la demande, un seul de ces fichiers suffit en général :
-  - photos, projets, vidéos, email, Instagram : `../../_shared/content.py`
+  - photos, projets, vidéos, email, numéro WhatsApp, Instagram : `../../_shared/content.py`
   - textes de page, titres, SEO, structure : `../../_tools/build.py`
   - textes allemands : `../../_shared/de.py`
   - couleurs, tailles, mise en page : `../../assets/style.css`

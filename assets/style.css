@@ -1,12 +1,9 @@
-/* IZOPROD: darkroom and gallery wall.
-   Dark, immersive image sections (hero, frames, contact) alternate with a pale
-   gallery-wall paper where the work index and statement sit. Giant condensed
-   type carries the name; a fine serif carries the voice. */
+/* IZOPROD: a black room where the photographs bring the colour.
+   Giant condensed type carries the name; a fine serif carries the voice. */
 
 :root {
   --ink: #000000;
   --paper: #e4e3de;
-  --smoke: #6e6d68;
   --ash: #9c9a94;
   --line-dark: rgba(228, 227, 222, 0.16);
   --line-light: rgba(228, 227, 222, 0.16);
@@ -73,7 +70,8 @@ em { font-style: italic; }
 .site-header ul { display: flex; gap: clamp(14px, 2.4vw, 32px); }
 .site-header nav a { text-decoration: none; white-space: nowrap; }
 @media (max-width: 400px) { .site-header ul { gap: 11px; } }
-.site-header nav a:hover, .site-header nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 340px) { .site-header { gap: 8px; } .site-header ul { gap: 8px; } .site-header nav a { font-size: 13px; } .logo { font-size: 20px; } }
+.site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- hero ---------- */
 .hero {
@@ -118,7 +116,7 @@ em { font-style: italic; }
   .hn > span:nth-child(2) { animation-delay: 0.06s; } .hn > span:nth-child(3) { animation-delay: 0.12s; }
   .hn > span:nth-child(4) { animation-delay: 0.18s; } .hn > span:nth-child(5) { animation-delay: 0.24s; }
   .hn > span:nth-child(6) { animation-delay: 0.3s; } .hn > span:nth-child(7) { animation-delay: 0.36s; }
-  .hero-line, .hero-top { opacity: 0; animation: fade 1s ease 0.9s forwards; }
+  .hero-line, .hero-top, .hero-cta { opacity: 0; animation: fade 1s ease 0.9s forwards; }
 }
 @keyframes rise { to { transform: translateY(0); } }
 @keyframes fade { to { opacity: 1; } }
@@ -128,11 +126,13 @@ em { font-style: italic; }
   overflow: hidden; background: var(--ink); color: var(--paper);
   border-block: 1px solid var(--line-light); padding: 14px 0;
 }
-.marquee-track { display: flex; width: max-content; align-items: center; gap: 28px; }
+/* The end padding equals the gap, so half the track is exactly one loop and it never jumps. */
+.marquee-track { display: flex; width: max-content; align-items: center; gap: 28px; padding-right: 28px; }
 .marquee span { font-family: var(--serif); font-style: italic; font-size: clamp(28px, 4vw, 56px); line-height: 1; white-space: nowrap; }
 .marquee i { font-style: normal; font-size: 20px; color: var(--ash); }
 @media (prefers-reduced-motion: no-preference) {
   .marquee-track { animation: marquee 38s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
 }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
@@ -202,7 +202,11 @@ em { font-style: italic; }
 
 /* pinned horizontal scroll when JS enables it */
 .frames.is-pinned .frames-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.frames.is-pinned .frames-sticky { padding-block: 0; }
 .frames.is-pinned .frames-track { overflow: visible; will-change: transform; }
+/* Sized by height too, so the title and the photos fit on a laptop screen. */
+.frames.is-pinned .frames-head h2 { font-size: clamp(48px, min(14vw, 24vh), 220px); }
+.frames.is-pinned .frames-track img { height: 54vh; }
 
 /* ---------- statement ---------- */
 .statement { background: var(--ink); color: var(--paper); padding: clamp(80px, 12vw, 180px) var(--pad); }
@@ -220,7 +224,6 @@ em { font-style: italic; }
 /* ---------- reels ---------- */
 .reels { background: var(--ink); color: var(--paper); padding: 0 var(--pad) clamp(80px, 10vw, 140px); }
 .reels-head { border-top: 1px solid var(--line-light); padding-top: 18px; }
-.reels-head h2 em { font-style: italic; }
 .reel-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vw, 18px); }
 .reel-list li:nth-child(2) { transform: translateY(8vw); }
 .reel-list a { position: relative; display: block; overflow: hidden; text-decoration: none; }
@@ -256,12 +259,30 @@ em { font-style: italic; }
 .marquee--contact { background: var(--ink); color: var(--paper); border-color: var(--line-dark); }
 .marquee--contact i { color: var(--ash); }
 .contact-inner { position: relative; padding: clamp(72px, 10vw, 150px) var(--pad) clamp(56px, 7vw, 100px); }
-/* IZO logo sits under the intro line; the email moves to the lower right on large screens. */
 /* The logo file has wide transparent margins; the frame crops to the visible mark. */
 .studio-logo { display: block; width: clamp(170px, 16vw, 260px); aspect-ratio: 224 / 130; overflow: hidden; margin: 8px 0 4px; }
 .studio-logo img { display: block; width: 228.6%; max-width: none; height: auto; margin: -75.9% 0 0 -64.3%; }
 .contact-title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8.5vw, 140px); line-height: 0.95; letter-spacing: -0.02em; max-width: 12ch; }
 .contact-lead { color: var(--ash); margin: 28px 0 36px; font-size: 17px; max-width: 40ch; }
+
+/* WhatsApp */
+.wa-icon { width: 20px; height: 20px; flex: none; display: block; }
+.btn-wa {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--paper);
+  font: 600 15px/1.2 var(--sans); text-decoration: none; transition: background 0.3s, color 0.3s;
+}
+.btn-wa:hover { background: var(--ink); color: var(--paper); }
+.hero-cta { padding: 0 var(--pad) clamp(18px, 2.4vw, 32px); }
+.p-cta { margin-top: 28px; }
+.contact-phone { display: inline-block; margin-top: 10px; color: var(--paper); text-underline-offset: 4px; }
+.wa-float {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40; display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 50%; background: var(--paper); color: var(--ink);
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.wa-float .wa-icon { width: 28px; height: 28px; }
+.wa-float.is-off { opacity: 0; visibility: hidden; }
 
 /* Buttons */
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 40px; }
@@ -276,11 +297,12 @@ em { font-style: italic; }
   border-radius: 50%; background: var(--paper); transform: translate(-50%, -50%);
   transition: width 0.55s var(--ease), height 0.55s var(--ease);
 }
-.btn-label { transition: color 0.3s, transform 0.5s var(--ease); }
+.btn-label { display: grid; justify-items: center; gap: 8px; max-width: 110px; transition: color 0.3s, transform 0.5s var(--ease); }
 .btn-magnet:hover, .btn-magnet:focus-visible { border-color: var(--paper); }
 .btn-magnet:hover .btn-fill, .btn-magnet:focus-visible .btn-fill { width: 380px; height: 380px; }
 .btn-magnet:hover .btn-label, .btn-magnet:focus-visible .btn-label { color: var(--ink); }
 .btn-copy {
+  display: inline-flex; align-items: center; text-decoration: none;
   min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(228, 227, 222, 0.3);
   background: transparent; color: var(--paper); font: 500 15px var(--sans); cursor: pointer;
   transition: background 0.3s, color 0.3s, border-color 0.3s;
@@ -313,10 +335,10 @@ em { font-style: italic; }
   .site-footer p { grid-column: 1 / -1; }
 }
 
-
 /* ---------- project pages ---------- */
 .p-hero { position: relative; height: 100svh; min-height: 520px; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
 .p-hero .cover-shot { position: absolute; inset: 0; z-index: -1; }
+.cover-shot:focus-visible, .next a:focus-visible { outline-offset: -6px; }
 .cover-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: brightness(0.75); }
 .p-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.6) 100%); }
 .p-hero-text { padding: 0 var(--pad) clamp(20px, 3vw, 40px); width: 100%; }
@@ -341,7 +363,7 @@ em { font-style: italic; }
 .gallery li { break-inside: avoid; margin-bottom: 8px; }
 @media (min-width: 900px) { .gallery { columns: 3; column-gap: 16px; } .gallery li { margin-bottom: 16px; } }
 .shot { display: block; overflow: hidden; cursor: zoom-in; }
-.shot img { width: 100%; transition: transform 1s var(--ease), filter 0.6s; }
+.shot img { width: 100%; transition: transform 1s var(--ease); }
 .gallery .shot:hover img { transform: scale(1.04); }
 
 .films { display: grid; gap: clamp(40px, 6vw, 80px); }
@@ -358,10 +380,12 @@ em { font-style: italic; }
 .next-title { font-family: var(--serif); font-size: clamp(56px, 11vw, 180px); line-height: 0.9; letter-spacing: -0.02em; }
 
 /* lightbox */
-.lightbox { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 60px 16px 70px; border: 0; background: rgba(8, 8, 8, 0.97); color: var(--paper); }
+html:has(.lightbox[open]) { overflow: hidden; }
+.lightbox { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 60px 16px 70px; border: 0; background: rgba(8, 8, 8, 0.97); color: var(--paper); }
 .lightbox::backdrop { background: rgba(0,0,0,0.6); }
 .lightbox figure { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.lightbox img { max-height: calc(100% - 40px); max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.lightbox img { flex: 0 1 auto; min-height: 0; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.lightbox figcaption { flex: none; }
 .lightbox figcaption { color: var(--ash); font-size: 14px; text-align: center; max-width: 70ch; }
 .lb-count { position: absolute; top: 20px; left: 20px; font-size: 14px; color: var(--ash); }
 .lb-btn { position: absolute; background: none; border: 0; color: var(--paper); font: italic 26px var(--serif); cursor: pointer; padding: 8px; min-height: 44px; }
@@ -372,7 +396,7 @@ em { font-style: italic; }
 
 /* 404 */
 .nf { min-height: 80vh; padding: 120px var(--pad) 80px; }
-.nf-code { font-family: var(--name); font-weight: 900; font-size: 40vw; line-height: 0.8; color: transparent; -webkit-text-stroke: 1px var(--ash); }
+.nf-code { font-family: var(--name); font-weight: 900; font-size: 40vw; line-height: 0.8; }
 .nf h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 72px); margin-top: 20px; }
 .nf p { color: var(--ash); margin: 12px 0 24px; }
 

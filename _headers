@@ -1,7 +1,17 @@
-# Cloudflare only. style.css and site.js carry a version in their address, so they can be kept for a year.
+# Cloudflare only.
+# The page may load: its own files, photos and videos from Framer, fonts from Google. Nothing else.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://framerusercontent.com; media-src https://framerusercontent.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+
+# style.css and site.js carry a version in their address, so they can be kept for a year.
 /assets/*.css
   Cache-Control: public, max-age=31536000, immutable
 /assets/*.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/favicon.svg
+  Cache-Control: public, max-age=86400
+/assets/apple-touch-icon.png
   Cache-Control: public, max-age=86400
