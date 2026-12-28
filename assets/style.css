@@ -71,7 +71,8 @@ em { font-style: italic; }
 .site-header--over::before { content: ""; position: absolute; inset: 0 0 -40px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0)); }
 .logo { font-family: var(--name); font-weight: 900; font-size: 22px; letter-spacing: 0.04em; text-decoration: none; }
 .site-header ul { display: flex; gap: clamp(14px, 2.4vw, 32px); }
-.site-header nav a { text-decoration: none; }
+.site-header nav a { text-decoration: none; white-space: nowrap; }
+@media (max-width: 400px) { .site-header ul { gap: 11px; } }
 .site-header nav a:hover, .site-header nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- hero ---------- */

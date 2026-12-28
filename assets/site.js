@@ -109,14 +109,15 @@
     const copyLabel = copyBtn.querySelector('.btn-copy-label');
     const status = document.querySelector('.copy-status');
     let timer = null;
+    const copyText = copyLabel.textContent;
     copyBtn.addEventListener('click', function () {
       const value = copyBtn.dataset.copy;
       function done(ok) {
-        copyLabel.textContent = ok ? 'Email copied' : value;
-        status.textContent = ok ? 'Email address copied to the clipboard.' : '';
+        copyLabel.textContent = ok ? copyBtn.dataset.done : value;
+        status.textContent = ok ? copyBtn.dataset.status : '';
         copyBtn.classList.toggle('is-done', ok);
         clearTimeout(timer);
-        timer = setTimeout(function () { copyLabel.textContent = 'Copy email'; copyBtn.classList.remove('is-done'); status.textContent = ''; }, 2200);
+        timer = setTimeout(function () { copyLabel.textContent = copyText; copyBtn.classList.remove('is-done'); status.textContent = ''; }, 2200);
       }
       function fallback() {
         const ta = document.createElement('textarea');

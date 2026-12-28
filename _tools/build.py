@@ -7,10 +7,36 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT
 sys.argv = [sys.argv[0], str(OUT)]
 g = {"__file__": __file__}
 exec((ROOT / "_shared" / "content.py").read_text(encoding="utf-8"), g)
+exec((ROOT / "_shared" / "de.py").read_text(encoding="utf-8"), g)
 globals().update({k: v for k, v in g.items() if not k.startswith("__")})
 OUT = Path(sys.argv[1])
 
 import hashlib
+from urllib.parse import quote
+
+LANGS = ("en", "de")
+LANG = "en"   # language of the page being built
+
+
+def t(text):
+    """The text in the language of the page. Stops the build when the German is missing."""
+    if LANG == "en":
+        return text
+    if text not in DE:
+        sys.exit(f"_shared/de.py has no German for: {text!r}")
+    return DE[text]
+
+
+g["tr"] = t
+
+
+def address(slug="", lang=None):
+    """Public path of a page: 'film' in English, 'de/film' in German."""
+    return ("de/" if (lang or LANG) == "de" else "") + slug
+
+
+def mailto():
+    return f"mailto:{EMAIL}?subject={quote(t('Project enquiry'))}"
 
 
 def asset_version(name):
@@ -76,7 +102,7 @@ def main_src(p):
 
 def image_ld(p):
     """Photo credit that Google Images can show under the picture."""
-    return {"@type": "ImageObject", "contentUrl": main_src(p), "caption": p[3],
+    return {"@type": "ImageObject", "contentUrl": main_src(p), "caption": t(p[3]),
             "creator": {"@type": "Person", "@id": PERSON["@id"], "name": "Zakaria"},
             "creditText": STUDIO, "copyrightNotice": f"\u00a9 {YEAR} {STUDIO}"}
 
@@ -84,8 +110,8 @@ def image_ld(p):
 def video_ld(v):
     src_, poster, name, dur, cap, day = v
     m, s = dur.split(":")
-    return {"@context": "https://schema.org", "@type": "VideoObject", "name": f"{name} | {STUDIO}",
-            "description": cap, "thumbnailUrl": [url(poster[0], 2048)], "contentUrl": src_,
+    return {"@context": "https://schema.org", "@type": "VideoObject", "name": f"{t(name)} | {STUDIO}",
+            "description": t(cap), "inLanguage": LANG, "thumbnailUrl": [url(poster[0], 2048)], "contentUrl": src_,
             "uploadDate": f"{day}T12:00:00+02:00", "duration": f"PT{int(m)}M{int(s)}S",
             "creator": {"@type": "Person", "@id": PERSON["@id"], "name": "Zakaria", "url": BASE}}
 
@@ -99,16 +125,24 @@ def og_size(p):
     return round(w * 2048 / long), round(h * 2048 / long)
 
 
-def head(title, desc, og_img, page, path="", ld=None, root=""):
-    canonical = BASE + path
+def alternates(slug):
+    """Tells Google which pages are the same page in another language."""
+    links = "".join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{address(slug, l)}">\n' for l in LANGS)
+    return links + f'<link rel="alternate" hreflang="x-default" href="{BASE}{slug}">\n'
+
+
+def head(title, desc, og_img, page, slug="", ld=None, root=""):
+    canonical = BASE + address(slug)
+    root = root or ("../" if LANG == "de" else "")
+    locale, other = ("de_DE", "en_US") if LANG == "de" else ("en_US", "de_DE")
     ow, oh = og_size(og_img)
     robots = '<meta name="robots" content="noindex">' if page == "404" else \
         '<meta name="robots" content="index, follow, max-image-preview:large">'
-    canon = "" if page == "404" else f'<link rel="canonical" href="{canonical}">\n<meta property="og:url" content="{canonical}">\n'
+    canon = "" if page == "404" else f'<link rel="canonical" href="{canonical}">\n<meta property="og:url" content="{canonical}">\n{alternates(slug)}'
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n'
                   for x in (ld or []))
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{LANG}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,14 +151,15 @@ def head(title, desc, og_img, page, path="", ld=None, root=""):
 <meta name="author" content="Zakaria, IZOPROD">
 {robots}
 {canon}<meta property="og:type" content="website">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="{locale}">
+<meta property="og:locale:alternate" content="{other}">
 <meta property="og:site_name" content="IZOPROD">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{url(og_img[0], 2048)}">
 <meta property="og:image:width" content="{ow}">
 <meta property="og:image:height" content="{oh}">
-<meta property="og:image:alt" content="{e(og_img[3])}">
+<meta property="og:image:alt" content="{e(t(og_img[3]))}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
@@ -138,32 +173,39 @@ def head(title, desc, og_img, page, path="", ld=None, root=""):
 <link rel="stylesheet" href="{root}assets/style.css?v={CSS_V}">
 {lds}</head>
 <body class="page-{page}">
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{t("Skip to content")}</a>
 <div class="grain" aria-hidden="true"></div>
 """
 
 
-def header(current, over=False, root=""):
+def language_link(slug, root):
+    """Link to the same page in the other language."""
+    if LANG == "de":
+        return f'<li><a href="../{slug}" hreflang="en" lang="en" aria-label="English version">EN</a></li>'
+    return f'<li><a href="{root or "./"}de/{slug}" hreflang="de" lang="de" aria-label="Deutsche Version">DE</a></li>'
+
+
+def header(current, over=False, root="", slug=""):
     cur = ' aria-current="page"'
     links = "".join(
-        f'<li><a href="{root or "./"}{h}"{cur if lbl == current else ""}>{lbl}</a></li>'
-        for h, lbl in NAV)
+        f'<li><a href="{root or "./"}{h}"{cur if lbl == current else ""}>{t(lbl)}</a></li>'
+        for h, lbl in NAV) + language_link(slug, root)
     cls = " site-header--over" if over else ""
     return f"""<header class="site-header{cls}">
-  <a class="logo" href="{root or './'}" aria-label="IZOPROD, home">IZOPROD</a>
-  <nav aria-label="Main"><ul>{links}</ul></nav>
+  <a class="logo" href="{root or './'}" aria-label="{t("IZOPROD, home")}">IZOPROD</a>
+  <nav aria-label="{t("Main")}"><ul>{links}</ul></nav>
 </header>
 """
 
 
 def breadcrumbs(p):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE},
-        {"@type": "ListItem", "position": 2, "name": p["title"], "item": f'{BASE}{p["slug"]}'}]}
+        {"@type": "ListItem", "position": 1, "name": t("Home"), "item": BASE + address()},
+        {"@type": "ListItem", "position": 2, "name": t(p["title"]), "item": BASE + address(p["slug"])}]}
 
 
 def marquee(words, cls=""):
-    item = "".join(f"<span>{e(w)}</span><i aria-hidden=\"true\">&#10022;</i>" for w in words)
+    item = "".join(f"<span>{e(t(w))}</span><i aria-hidden=\"true\">&#10022;</i>" for w in words)
     return f"""<div class="marquee {cls}" aria-hidden="true"><div class="marquee-track">{item}{item}{item}{item}</div></div>"""
 
 
@@ -178,12 +220,12 @@ def contact_block():
   {marquee(["Let's make something", "Available for commissions", "Germany and beyond"], "marquee--contact")}
   <div class="trail" aria-hidden="true"></div>
   <div class="contact-inner">
-    <h2 class="contact-title" id="contact-title">Let's bring your <em>vision</em> to life.</h2>
-    <p class="contact-lead">Tell me about the idea, the date and where you'd like to shoot.</p>
-    <span class="studio-logo"><img src="{url('GSMKHMOrQF8o7cNlKEnWOIiOms.png', 1024)}" width="1563" height="1563" alt="IZO Production logo" loading="lazy"></span>
+    <h2 class="contact-title" id="contact-title">{t("Let's bring your <em>vision</em> to life.")}</h2>
+    <p class="contact-lead">{t("Tell me about the idea, the date and where you'd like to shoot.")}</p>
+    <span class="studio-logo"><img src="{url('GSMKHMOrQF8o7cNlKEnWOIiOms.png', 1024)}" width="1563" height="1563" alt="{t("IZO Production logo")}" loading="lazy"></span>
     <div class="contact-actions">
-      <a class="btn-magnet" href="{MAILTO}"><span class="btn-fill" aria-hidden="true"></span><span class="btn-label">Start a project</span></a>
-      <button class="btn-copy" type="button" data-copy="{EMAIL}"><span class="btn-copy-label">Copy email</span></button>
+      <a class="btn-magnet" href="{mailto()}"><span class="btn-fill" aria-hidden="true"></span><span class="btn-label">{t("Start a project")}</span></a>
+      <button class="btn-copy" type="button" data-copy="{EMAIL}" data-done="{t("Email copied")}" data-status="{t("Email address copied to the clipboard.")}"><span class="btn-copy-label">{t("Copy email")}</span></button>
       <span class="copy-status visually-hidden" role="status"></span>
     </div>
   </div>
@@ -192,10 +234,11 @@ def contact_block():
 
 
 def footer(root=""):
+    root = root or ("../" if LANG == "de" else "")
     return f"""<footer class="site-footer">
-  <p>&copy; {YEAR}. Photography and film, Germany.</p>
+  <p>&copy; {YEAR}. {t("Photography and film, Germany.")}</p>
   <a class="footer-social" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram @zack.ph_</a>
-  <a class="footer-mail" href="{MAILTO}">{EMAIL}</a>
+  <a class="footer-mail" href="{mailto()}">{EMAIL}</a>
 </footer>
 <script src="{root}assets/site.js?v={JS_V}" defer></script>
 </body>
@@ -204,7 +247,9 @@ def footer(root=""):
 
 
 def write(name, body):
-    (OUT / name).write_text(body, encoding="utf-8", newline="\n")
+    target = OUT / (("de/" if LANG == "de" and name.endswith(".html") else "") + name)
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(body, encoding="utf-8", newline="\n")
 
 
 def cover(p):
@@ -220,9 +265,9 @@ def card_cover(p):
 def count(p):
     """Number of photos actually shown on the project page (cover included)."""
     if p["photos"] is None:
-        return f"{len(VIDEOS)} films"
+        return f"{len(VIDEOS)} {t("films")}"
     c = cover(p)
-    return f'{len([ph for ph in p["photos"] if ph[0] != c[0]]) + 1} photos'
+    return f'{len([ph for ph in p["photos"] if ph[0] != c[0]]) + 1} {t("photos")}'
 
 
 def home():
@@ -236,37 +281,35 @@ def home():
         rows += f"""<li class="index-row">
   <a href="{p["slug"]}" data-preview="{url(c[0], 1024)}">
     <span class="index-num">{k + 1:02d}</span>
-    <span class="index-title">{e(p["title"])}</span>
-    <span class="index-meta">{e(p["category"])}<br>{count(p)}</span>
+    <span class="index-title">{e(t(p["title"]))}</span>
+    <span class="index-meta">{e(t(p["category"]))}<br>{count(p)}</span>
     <span class="index-thumb">{img(c, "40vw")}</span>
   </a>
 </li>"""
     frames = "".join(f'<li>{img(f, "(max-width: 760px) 70vw, 32vw")}</li>' for f in FRAMES)
     reels = "".join(
-        f'<li><a href="{INSTAGRAM}" target="_blank" rel="noopener">{img(r, "(max-width: 760px) 60vw, 25vw")}<span>Watch on Instagram</span></a></li>'
+        f'<li><a href="{INSTAGRAM}" target="_blank" rel="noopener">{img(r, "(max-width: 760px) 60vw, 25vw")}<span>{t("Watch on Instagram")}</span></a></li>'
         for r in REELS)
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "@id": BASE + "#website",
            "url": BASE, "name": "IZOPROD", "alternateName": ["IZO Production", "Izoprod"],
-           "inLanguage": "en", "publisher": {"@id": ORG["@id"]}},
+           "inLanguage": list(LANGS), "publisher": {"@id": ORG["@id"]}},
           {"@context": "https://schema.org", **ORG},
           {"@context": "https://schema.org", **PERSON,
            "image": url(NEW_HERO[0], 1024)}]
     og_home = (OG_HOME[0], OG_HOME[1], OG_HOME[2], "Photograph by IZOPROD")
-    body = head("IZOPROD | Photographer & Filmmaker in Germany",
-                "IZOPROD, photographer and filmmaker in Germany: cinematic portrait, "
-                "fashion, night and commercial photography, music videos and reels. Book a shoot.",
-                og_home, "home", ld=ld)
+    title, desc = seo("home")
+    body = head(title, desc, og_home, "home", ld=ld)
     body += header("", over=True)
     body += f"""<main id="main">
 <section class="hero" aria-labelledby="hero-title">
   <div class="slides">{slides}</div>
   <div class="hero-top">
-    <p>Photographer &amp; filmmaker</p>
-    <p>Based in Germany</p>
+    <p>{t("Photographer &amp; filmmaker")}</p>
+    <p>{t("Based in Germany")}</p>
   </div>
-  <p class="hero-line"><em>Cinematic visuals.</em><br>Authentic stories.</p>
+  <p class="hero-line">{t("<em>Cinematic visuals.</em><br>Authentic stories.")}</p>
   <h1 class="hero-name" id="hero-title">
-    <span class="visually-hidden">IZOPROD, photographer and filmmaker in Germany</span>
+    <span class="visually-hidden">IZOPROD, {t("photographer and filmmaker in Germany")}</span>
     <span class="hn" aria-hidden="true"><span>I</span><span>Z</span><span>O</span><span>P</span><span>R</span><span>O</span><span>D</span></span>
   </h1>
 </section>
@@ -275,8 +318,8 @@ def home():
 
 <section class="index" id="work" aria-labelledby="work-title">
   <div class="index-head">
-    <h2 id="work-title">Selected work</h2>
-    <p>{len(PROJECTS)} projects</p>
+    <h2 id="work-title">{t("Selected work")}</h2>
+    <p>{len(PROJECTS)} {t("projects")}</p>
   </div>
   <ul class="index-list">{rows}</ul>
   <div class="preview" aria-hidden="true"><img alt=""></div>
@@ -285,26 +328,26 @@ def home():
 <section class="frames" aria-labelledby="frames-title">
   <div class="frames-sticky">
     <div class="frames-head">
-      <h2 id="frames-title">Frames</h2>
-      <p>Twelve stills from the archive.</p>
+      <h2 id="frames-title">{t("Frames")}</h2>
+      <p>{t("Twelve stills from the archive.")}</p>
     </div>
     <ul class="frames-track">{frames}</ul>
   </div>
 </section>
 
 <section class="statement" id="about" aria-labelledby="about-title">
-  <h2 class="visually-hidden" id="about-title">About</h2>
-  <p class="statement-text">I'm Zakaria, a photographer and filmmaker based in Germany. I make cinematic images and films that hold on to real moments: in fashion, in the street, after midnight.</p>
+  <h2 class="visually-hidden" id="about-title">{t("About Zakaria")}</h2>
+  <p class="statement-text">{t("I'm Zakaria, a photographer and filmmaker based in Germany. I make cinematic images and films that hold on to real moments: in fashion, in the street, after midnight.")}</p>
   <ul class="services">
-    <li><a href="portrait">Portraits</a></li><li><a href="fashion">Fashion &amp; editorial</a></li><li><a href="cinematic">Night &amp; cinematic stories</a></li>
-    <li><a href="brand">Brand, product &amp; food</a></li><li><a href="film">Music videos &amp; short films</a></li><li><a href="#reels">Reels for social media</a></li>
+    <li><a href="portrait">{t("Portraits")}</a></li><li><a href="fashion">{t("Fashion &amp; editorial")}</a></li><li><a href="cinematic">{t("Night &amp; cinematic stories")}</a></li>
+    <li><a href="brand">{t("Brand, product &amp; food")}</a></li><li><a href="film">{t("Music videos &amp; short films")}</a></li><li><a href="#reels">{t("Reels for social media")}</a></li>
   </ul>
 </section>
 
 <section class="reels" id="reels" aria-labelledby="reels-title">
   <div class="reels-head">
-    <h2 id="reels-title"><em>Vertical</em> film</h2>
-    <p>Short-form edits made for the phone screen.</p>
+    <h2 id="reels-title">{t("<em>Vertical</em> film")}</h2>
+    <p>{t("Short-form edits made for the phone screen.")}</p>
   </div>
   <ul class="reel-list">{reels}</ul>
 </section>
@@ -316,6 +359,9 @@ def home():
 
 
 SEO = {
+    "home": ("IZOPROD | Photographer & Filmmaker in Germany",
+             "IZOPROD, photographer and filmmaker in Germany: cinematic portrait, "
+             "fashion, night and commercial photography, music videos and reels. Book a shoot."),
     "portrait": ("Portrait Photographer in Germany | Soft Focus | IZOPROD",
                  "Natural-light portrait photography in Germany by IZOPROD: cinematic portraits "
                  "on location, shaped by soft light and quiet expression. Book a portrait shoot."),
@@ -334,6 +380,11 @@ SEO = {
 }
 
 
+def seo(page):
+    """Title and description of a page for Google."""
+    return (DE_SEO if LANG == "de" else SEO)[page]
+
+
 SUBJECT = {"portrait": "portrait photography", "fashion": "fashion photography",
            "cinematic": "cinematic night photography", "brand": "commercial and product photography",
            "film": "music videos and short films"}
@@ -347,11 +398,11 @@ def gallery_photos(p, c):
 def project_page(i, p):
     nxt = PROJECTS[(i + 1) % len(PROJECTS)]
     c = cover(p)
-    title, desc = SEO[p["slug"]]
+    title, desc = seo(p["slug"])
     page_ld = {"@context": "https://schema.org",
                "@type": "ImageGallery" if p["photos"] is not None else "CollectionPage",
-               "name": f'{p["title"]}: {p["category"]} by IZOPROD', "description": desc,
-               "url": f'{BASE}{p["slug"]}', "inLanguage": "en",
+               "name": f'{t(p["title"])}: {t(p["category"])} {t("by")} IZOPROD', "description": desc,
+               "url": BASE + address(p["slug"]), "inLanguage": LANG,
                "isPartOf": {"@id": BASE + "#website"}, "author": {"@id": PERSON["@id"]},
                "primaryImageOfPage": image_ld(c)}
     lds = [page_ld, breadcrumbs(p)]
@@ -360,47 +411,47 @@ def project_page(i, p):
         shots = "".join(
             f'<li class="{"wide" if ph[1] > ph[2] else ""}"><a class="shot" href="{url(ph[0], 2048)}">{img(ph, "(max-width: 760px) 50vw, 33vw")}</a></li>'
             for ph in gallery_photos(p, c))
-        content = f'<ul class="gallery" aria-label="{e(p["title"])} photos">{shots}</ul>'
+        content = f'<ul class="gallery" aria-label="{e(t(p["title"]))}, {t("photos")}">{shots}</ul>'
     else:
         figs = ""
         lds += [video_ld(v) for v in VIDEOS]
         for src_, poster, name, dur, cap, _ in VIDEOS:
             figs += f"""<figure class="film">
-  <div class="film-frame"><video controls preload="none" playsinline poster="{url(poster[0], 2048)}" aria-label="{e(name)}"><source src="{src_}" type="video/mp4"></video></div>
-  <figcaption><span class="film-name">{e(name)}</span><span>{dur}</span><span>{e(cap)}</span></figcaption>
+  <div class="film-frame"><video controls preload="none" playsinline poster="{url(poster[0], 2048)}" aria-label="{e(t(name))}"><source src="{src_}" type="video/mp4"></video></div>
+  <figcaption><span class="film-name">{e(t(name))}</span><span>{dur}</span><span>{e(t(cap))}</span></figcaption>
 </figure>
 """
-        content = f'<div class="films">{figs}</div><p class="film-more"><a href="{REEL}" target="_blank" rel="noopener">Watch the latest reel on Instagram</a></p>'
+        content = f'<div class="films">{figs}</div><p class="film-more"><a href="{REEL}" target="_blank" rel="noopener">{t("Watch the latest reel on Instagram")}</a></p>'
     first = ""
     if p["photos"] is not None:
         first = f'<a class="shot cover-shot" href="{url(c[0], 2048)}">{img(c, "100vw", cls="cover-img", eager=True)}</a>'
     else:
         first = f'<div class="cover-shot">{img(c, "100vw", cls="cover-img", eager=True)}</div>'
-    body = head(title, desc, c, p["slug"], path=p["slug"],
+    body = head(title, desc, c, p["slug"], slug=p["slug"],
                 ld=lds)
-    body += header("Film" if p["slug"] == "film" else "Work", over=True)
+    body += header("Film" if p["slug"] == "film" else "Work", over=True, slug=p["slug"])
     body += f"""<main id="main">
 <section class="p-hero">
   {first}
   <div class="p-hero-text">
-    <p class="p-cat">{e(p["category"])} &mdash; {count(p)}</p>
-    <h1 class="p-title">{e(p["title"])}<span class="visually-hidden">: {e(SUBJECT[p["slug"]])}</span></h1>
+    <p class="p-cat">{e(t(p["category"]))} &mdash; {count(p)}</p>
+    <h1 class="p-title">{e(t(p["title"]))}<span class="visually-hidden">: {e(t(SUBJECT[p["slug"]]))}</span></h1>
   </div>
 </section>
 <section class="p-body">
   <div class="p-intro">
-    <a class="back" href="./#work">All work</a>
+    <a class="back" href="./#work">{t("All work")}</a>
     <div>
-      <p class="p-lead">{e(p["intro"])}</p>
-      <p class="p-note">{p["note"]}</p>
+      <p class="p-lead">{e(t(p["intro"]))}</p>
+      <p class="p-note">{t(p["note"])}</p>
     </div>
   </div>
   {content}
 </section>
-<nav class="next" aria-label="Next project">
+<nav class="next" aria-label="{t("Next project")}">
   <a href="{nxt["slug"]}">
-    <span class="next-label">Next project</span>
-    <span class="next-title">{e(nxt["title"])}</span>
+    <span class="next-label">{t("Next project")}</span>
+    <span class="next-title">{e(t(nxt["title"]))}</span>
     {img(cover(nxt), "100vw", cls="next-img")}
   </a>
 </nav>
@@ -408,12 +459,12 @@ def project_page(i, p):
 </main>
 """
     if p["photos"] is not None:
-        body += """<dialog class="lightbox" aria-label="Photo viewer">
-  <button class="lb-btn lb-close" type="button" aria-label="Close photo viewer" autofocus>Close</button>
+        body += f"""<dialog class="lightbox" aria-label="{t("Photo viewer")}">
+  <button class="lb-btn lb-close" type="button" aria-label="{t("Close photo viewer")}" autofocus>{t("Close")}</button>
   <figure><img alt=""><figcaption></figcaption></figure>
   <p class="lb-count" aria-live="polite"></p>
-  <button class="lb-btn lb-prev" type="button" aria-label="Previous photo">Prev</button>
-  <button class="lb-btn lb-next" type="button" aria-label="Next photo">Next</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="{t("Previous photo")}">{t("Prev")}</button>
+  <button class="lb-btn lb-next" type="button" aria-label="{t("Next photo")}">{t("Next")}</button>
 </dialog>
 """
     body += footer()
@@ -444,17 +495,14 @@ def sitemap():
         return "".join(f"\n    <image:image><image:loc>{e(main_src(ph))}</image:loc></image:image>"
                        for ph in photos)
     home_imgs = [NEW_HERO] + [card_cover(p) for p in PROJECTS]
-    entries = [f"""  <url>
-    <loc>{BASE}</loc>
-    <lastmod>{BUILD_DATE}</lastmod>{images(home_imgs)}
-  </url>"""]
+    pages = [("", home_imgs)]
     for p in PROJECTS:
         c = cover(p)
-        photos = [c] + (gallery_photos(p, c) if p["photos"] is not None else [v[1] for v in VIDEOS])
-        entries.append(f"""  <url>
-    <loc>{BASE}{p["slug"]}</loc>
+        pages.append((p["slug"], [c] + (gallery_photos(p, c) if p["photos"] is not None else [v[1] for v in VIDEOS])))
+    entries = [f"""  <url>
+    <loc>{BASE}{address(slug, lang)}</loc>
     <lastmod>{BUILD_DATE}</lastmod>{images(photos)}
-  </url>""")
+  </url>""" for lang in LANGS for slug, photos in pages]
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
@@ -468,9 +516,11 @@ def robots():
 
 BUILD_DATE = "2026-12-28"
 
-home()
-for i, p in enumerate(PROJECTS):
-    project_page(i, p)
+for LANG in LANGS:
+    home()
+    for i, p in enumerate(PROJECTS):
+        project_page(i, p)
+LANG = "en"
 not_found()
 sitemap()
 robots()

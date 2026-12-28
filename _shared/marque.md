@@ -9,7 +9,8 @@
 ## Style
 - Fond noir `#000000`, texte clair `#e4e3de`, gris pour le secondaire. Aucune couleur d'accent : les photos donnent la couleur.
 - Big Shoulders Display pour le nom, Instrument Serif pour la voix, Instrument Sans pour le reste.
-- Textes du site en anglais, courts et concrets.
+- Site en anglais (racine) et en allemand (`/de/`), textes courts et concrets.
+- En allemand : tutoiement (« du »), « Portrait » avec cette orthographe, noms des projets non traduits.
 
 ## Choix validés par le client
 - Pied de page : copyright à gauche, Instagram au centre, email à droite, en petit et en gris.

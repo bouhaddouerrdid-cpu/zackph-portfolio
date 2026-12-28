@@ -19,5 +19,5 @@ class Pages(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+port = int(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PORT", 8765))
 ThreadingHTTPServer(("127.0.0.1", port), partial(Pages, directory=ROOT)).serve_forever()

@@ -7,7 +7,7 @@ site = sys.argv[1] if len(sys.argv) > 1 else "."; problems = []
 BASE = "https://izoproduction.pages.dev/"
 BANNED = re.compile(r"ZACK\.PH(?!_)")   # the old name; the Instagram handle @zack.ph_ stays
 class P(HTMLParser):
-    def __init__(s): super().__init__(); s.stack=[]; s.ids=[]; s.h1=0; s.imgs=[]; s.links=[]; s.title=None; s.intitle=False; s.desc=None; s.canon=None; s.ld=[]; s.inld=False; s.h1text=""; s.inh1=0; s.heads=[]
+    def __init__(s): super().__init__(); s.stack=[]; s.ids=[]; s.h1=0; s.imgs=[]; s.links=[]; s.title=None; s.intitle=False; s.desc=None; s.canon=None; s.ld=[]; s.inld=False; s.h1text=""; s.inh1=0; s.heads=[]; s.alts={}; s.lang=None
     def handle_starttag(s, t, a):
         a = dict(a)
         if "id" in a: s.ids.append(a["id"])
@@ -15,6 +15,8 @@ class P(HTMLParser):
         if re.fullmatch(r"h[1-6]", t): s.heads.append(int(t[1]))
         if t == "img": s.imgs.append(a)
         if t == "a" and "href" in a: s.links.append(a["href"])
+        if t == "link" and a.get("rel") == "alternate" and "hreflang" in a: s.alts[a["hreflang"]] = a["href"]
+        if t == "html": s.lang = a.get("lang")
         if t == "title": s.intitle = True
         if t == "meta" and a.get("name") == "description": s.desc = a.get("content")
         if t == "link" and a.get("rel") == "canonical": s.canon = a.get("href")
@@ -29,7 +31,8 @@ class P(HTMLParser):
         if s.intitle: s.title = d; s.intitle = False
         if s.inld: s.ld.append(d); s.inld = False
         if s.inh1: s.h1text += d
-files = sorted(f for f in os.listdir(site) if f.endswith(".html"))
+files = [d + f for d in ("", "de/") for f in sorted(os.listdir(os.path.join(site, d))) if f.endswith(".html")]
+alts = {}
 titles = {}
 for f in files:
     src = open(os.path.join(site, f), encoding="utf-8").read()
@@ -45,16 +48,24 @@ for f in files:
         if "alt" not in im: problems.append(f"{f}: img without alt {im.get('src','')[-40:]}")
         if im.get("src") and ("width" not in im or "height" not in im): problems.append(f"{f}: img without size")
     for l in p.links:
-        if l.startswith(BASE): l = l[len(BASE):]
+        here = os.path.dirname(f)
+        if l.startswith(BASE): l = l[len(BASE):]; here = ""
         if l.startswith(("http", "mailto:", "#")): continue
-        path = l.split("#")[0].removeprefix("./")
+        path = l.split("#")[0]
+        if path in ("", "./"): continue
+        path = os.path.normpath(os.path.join(here, path)).replace(os.sep, "/")
+        if path == ".": continue
+        if os.path.isdir(os.path.join(site, path)): path += "/index"
         if path.endswith(".html"): problems.append(f"{f}: {l} redirects on Cloudflare, drop .html")
         if path and not os.path.splitext(path)[1]: path += ".html"
         if path and not os.path.exists(os.path.join(site, path)): problems.append(f"{f}: broken link {l}")
     if f != "404.html":
         if not 30 <= len(p.title or "") <= 60: problems.append(f"{f}: title is {len(p.title or '')} characters, aim for 30-60")
         if not 110 <= len(p.desc or "") <= 160: problems.append(f"{f}: description is {len(p.desc or '')} characters, aim for 110-160")
-        want = BASE + ("" if f == "index.html" else f[:-5])
+        want = BASE + (f[:-10] if f.endswith("index.html") else f[:-5])
+        if p.lang != ("de" if f.startswith("de/") else "en"): problems.append(f"{f}: lang is {p.lang}")
+        if p.alts.get(p.lang) != want: problems.append(f"{f}: hreflang {p.lang} is {p.alts.get(p.lang)}, expected {want}")
+        alts[want] = p.alts
         if p.canon != want: problems.append(f"{f}: canonical is {p.canon}, expected {want}")
         titles.setdefault(p.title, []).append(f); titles.setdefault(p.desc, []).append(f)
         videos = [d for d in map(json.loads, p.ld) if d.get("@type") == "VideoObject"]
@@ -70,6 +81,10 @@ for f in files:
 try:
     doc = minidom.parse(os.path.join(site, "sitemap.xml")); print("sitemap urls", len(doc.getElementsByTagName("url")), "images", len(doc.getElementsByTagName("image:image")))
 except Exception as ex: problems.append(f"sitemap: {ex}")
+for page, langs in alts.items():
+    if set(langs) != {"en", "de", "x-default"}: problems.append(f"{page}: hreflang {sorted(langs)}")
+    for other in langs.values():
+        if alts.get(other) != langs: problems.append(f"{page}: {other} does not link back")
 problems += [f"same title or description on {v}" for v in titles.values() if len(v) > 1]
 robots = os.path.join(site, "robots.txt")
 if not os.path.exists(robots) or BASE + "sitemap.xml" not in open(robots, encoding="utf-8").read(): problems.append("robots.txt: missing, or without the sitemap")

@@ -1,9 +1,11 @@
 """Checks that the version in this folder is the one online. Run: python -I _tools/live.py"""
-import re, sys, time, urllib.request
+import sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
 HOSTS = ["https://izoproduction.pages.dev/", "https://bouhaddouerrdid-cpu.github.io/zackph-portfolio/"]
-local = (Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8").strip()
+PAGES = ["", "de/"]
 
 
 def fetch(u):
@@ -11,17 +13,23 @@ def fetch(u):
     return urllib.request.urlopen(r, timeout=20).read().decode("utf-8").replace("\r\n", "\n").strip()
 
 
-failed = False
-for host in HOSTS:
-    why = ""
-    for _ in range(16):
+def check(job):
+    """Waits up to 90 seconds: a deployment takes about one minute."""
+    host, page = job
+    local = (ROOT / page / "index.html").read_text(encoding="utf-8").strip()
+    end = time.time() + 90
+    while True:
         try:
-            why = "" if fetch(host) == local else "another version is online"
+            why = "" if fetch(host + page) == local else "another version is online"
         except Exception as ex:
             why = str(ex)
-        if not why:
-            break
-        time.sleep(15)
-    failed = failed or bool(why)
-    print(f"fail: {why}" if why else "pass", host)
-sys.exit(1 if failed else 0)
+        if not why or time.time() > end:
+            return host + page, why
+        time.sleep(5)
+
+
+with ThreadPoolExecutor() as pool:
+    results = list(pool.map(check, [(h, p) for h in HOSTS for p in PAGES]))
+for address, why in results:
+    print(f"fail: {why}" if why else "pass", address)
+sys.exit(1 if any(why for _, why in results) else 0)

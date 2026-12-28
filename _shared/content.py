@@ -9,10 +9,14 @@ CDN = "https://framerusercontent.com/images/"
 INSTAGRAM = "https://www.instagram.com/zack.ph_/"
 REEL = "https://www.instagram.com/reel/DFDs26cML-z/"
 EMAIL = "zikofahmi98@gmail.com"
-MAILTO = f"mailto:{EMAIL}?subject=Project%20enquiry"
 YEAR = 2026
 
 e = html.escape
+
+
+def tr(text):
+    """Replaced by build.py, which returns the text in the language of the page."""
+    return text
 
 
 def ext(i):
@@ -43,7 +47,7 @@ def img(p, sizes, cls="", eager=False, extra=""):
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     c = f' class="{cls}"' if cls else ""
     return (f'<img{c} src="{src}" srcset="{srcset}" sizes="{sizes}" '
-            f'width="{w}" height="{h}" alt="{e(alt)}" {load}{extra}>')
+            f'width="{w}" height="{h}" alt="{e(tr(alt))}" {load}{extra}>')
 
 
 # ---------- content ----------
