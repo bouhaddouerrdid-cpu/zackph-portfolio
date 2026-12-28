@@ -154,11 +154,12 @@ FILM_STILLS = [
     ("LEH3ba89UBxi8xWduiPRsYYbogM", 3456, 5184, "Young woman with long dark hair resting her chin on her hand at night, a red motorcycle behind her"),
 ]
 
+# address, poster, name, length, caption, date the file was put online (needed by Google)
 VIDEOS = [
     ("https://framerusercontent.com/assets/RCJDQIP7UaFeInIDetNGVgWumQ.mp4", FILM_STILLS[0],
-     "Night drive", "0:29", "A night sequence shot inside and around a car."),
+     "Night drive", "0:29", "A night sequence shot inside and around a car.", "2026-08-10"),
     ("https://framerusercontent.com/assets/fmUpSn23gWf26pojgEJaQ5msLjA.mp4", FILM_STILLS[1],
-     "Music video", "0:43", "Excerpt from a music video shot at night on city streets."),
+     "Music video", "0:43", "Excerpt from a music video shot at night on city streets.", "2026-08-16"),
 ]
 
 REELS = [
@@ -171,23 +172,45 @@ PROJECTS = [
     dict(slug="portrait", title="Soft Focus", category="Portrait",
          intro="Portraits shaped by natural light and quiet expression.",
          desc="Soft Focus: natural-light portrait photography by IZOPROD, a photographer and filmmaker based in Germany.",
+         note='Portrait photography on location in Germany: on riverside promenades, in underpasses, '
+              'on cobblestones and beside parked cars. The light is soft or low and the city stays in the '
+              'frame, so each portrait keeps a sense of place. For styled shoots, see the '
+              '<a href="fashion">fashion photography</a>. For portraits after dark, see '
+              '<a href="cinematic">After Midnight</a>.',
          photos=PORTRAIT, strip=[0, 9, 13]),
     dict(slug="fashion", title="Velvet Theory", category="Fashion",
          intro="Fashion and styling stories shot on location in the city.",
          desc="Velvet Theory: fashion and styling photography shot on location by IZOPROD in Germany.",
+         note='Fashion and editorial photography in German cities: black suits against glass facades, '
+              'white faux fur on cobblestones, puffer jackets on busy streets, a red handbag on an orange '
+              'court. The same approach works for lookbooks, editorials and model portfolios. For quieter '
+              'work, see the <a href="portrait">portrait photography</a>.',
          photos=FASHION, strip=[0, 4, 26]),
     dict(slug="cinematic", title="After Midnight", category="Cinematic",
          intro="Night scenes lit by streetlights, neon and car interiors.",
          desc="After Midnight: cinematic night photography lit by streetlights, neon and bar light, by IZOPROD.",
+         note='Cinematic photography for artists, musicians and night people: a car lit in red, a DJ in '
+              'orange haze, a bartender under green light, a man alone in a late cafe. Colour and shadow do '
+              'the work that a set would do in a film. The moving version of this mood is in the '
+              '<a href="film">music videos and short films</a>.',
          photos=CINEMATIC, strip=[0, 2, 7]),
     dict(slug="brand", title="Brand & Product", category="Commercial",
          intro="Products, food, venues and events photographed for brands.",
          desc="Brand & Product: commercial photography of products, food, venues and trade fairs by IZOPROD in Germany.",
+         note='Commercial and product photography for brands, restaurants, medical practices and trade '
+              'fair exhibitors in Germany. The set covers products on white, plated food and coffee, staff '
+              'portraits in scrubs, and stands and visitors at trade fairs. For clothing and accessories, '
+              'see the <a href="fashion">fashion photography</a>.',
          photos=BRAND, strip=[0, 8, 1]),
     dict(slug="film", title="In Motion", category="Film",
          intro="Short films and music video work.",
          desc="In Motion: short films and music video work by IZOPROD, a filmmaker based in Germany.",
+         note='Music video and short film work by a filmmaker based in Germany. Night drive is a '
+              '29-second sequence shot inside and around a car. Music video is an excerpt filmed on city '
+              'streets at night. Still photographs in the same light are in '
+              '<a href="cinematic">After Midnight</a>.',
          photos=None, strip=None),
 ]
 
-NAV = [("index.html#work", "Work"), ("film.html", "Film"), ("index.html#about", "About"), ("index.html#contact", "Contact")]
+# Addresses have no .html: Cloudflare redirects the .html form, and a direct link avoids that.
+NAV = [("#work", "Work"), ("film", "Film"), ("#about", "About"), ("#contact", "Contact")]

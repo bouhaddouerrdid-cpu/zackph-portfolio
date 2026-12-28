@@ -19,7 +19,7 @@ Do NOT load: les fichiers `.html` de la racine, ils sont générés.
 3. Run `python -I _tools/build.py`.
 
 ## Outputs
-- les pages `.html` et `sitemap.xml` régénérées, à la racine
+- les pages `.html`, `sitemap.xml` et `robots.txt` régénérés, à la racine
 
 ## Check
 `git diff --stat` ne montre que des fichiers liés à la demande.

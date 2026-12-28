@@ -8,7 +8,8 @@
 - Un `git push` sur `main` met à jour les deux adresses automatiquement.
 - L'adresse principale est définie une seule fois pour les pages : `BASE` dans `_tools/build.py`. Pour un nom de domaine, la changer là et dans `_tools/check.py`, puis reconstruire.
 - Google reçoit toujours l'adresse principale (lien canonique), même depuis la copie.
-- Cloudflare ne publie que les pages, `sitemap.xml` et `assets/`, pas l'espace de travail.
+- Cloudflare ne publie que les pages, `sitemap.xml`, `robots.txt`, `_headers` (durée de cache) et `assets/`, pas l'espace de travail. Un nouveau fichier public à la racine doit être ajouté à la commande de build du projet Cloudflare, sauf un `.html`.
+- Les liens internes n'ont pas de `.html` (`film`, pas `film.html`) : Cloudflare redirige la forme `.html`.
 - Photos et vidéos sont servies par `framerusercontent.com` : supprimer le site Framer pourrait les faire disparaître.
 
 ## Dépannage

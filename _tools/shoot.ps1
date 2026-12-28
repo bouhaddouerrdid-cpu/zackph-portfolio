@@ -1,4 +1,4 @@
-# Screenshot of a page, scrolled to an element. Needs: python -m http.server 8765 (from the root).
+# Screenshot of a page, scrolled to an element. Needs: python -I _tools/serve.py (from the root).
 param([string]$Page = "index.html", [string]$Sel = "body", [string]$Out = "shot.png", [int]$W = 1440, [int]$H = 900, [int]$Port = 8765)
 $root = Split-Path $PSScriptRoot
 $wrap = Join-Path $root "_shot.html"

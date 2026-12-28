@@ -10,7 +10,7 @@ Le site public d'IZOPROD (photo et film, Allemagne) et tout ce qu'il faut pour l
 | `_shared/` | la référence stable : contenu, marque, hébergement |
 | `_tools/` | les scripts appelés par les étapes |
 | `assets/` | style, interactions et icône du site (modifiés à la main) |
-| `*.html`, `sitemap.xml` | le site généré : ne jamais le modifier à la main |
+| `*.html`, `sitemap.xml`, `robots.txt` | le site généré : ne jamais le modifier à la main |
 
 ## Route by what just happened
 

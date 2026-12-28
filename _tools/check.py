@@ -30,6 +30,7 @@ class P(HTMLParser):
         if s.inld: s.ld.append(d); s.inld = False
         if s.inh1: s.h1text += d
 files = sorted(f for f in os.listdir(site) if f.endswith(".html"))
+titles = {}
 for f in files:
     src = open(os.path.join(site, f), encoding="utf-8").read()
     if BANNED.search(src): problems.append(f"{f}: old name ZACK.PH still present")
@@ -46,8 +47,21 @@ for f in files:
     for l in p.links:
         if l.startswith(BASE): l = l[len(BASE):]
         if l.startswith(("http", "mailto:", "#")): continue
-        path = l.split("#")[0]
+        path = l.split("#")[0].removeprefix("./")
+        if path.endswith(".html"): problems.append(f"{f}: {l} redirects on Cloudflare, drop .html")
+        if path and not os.path.splitext(path)[1]: path += ".html"
         if path and not os.path.exists(os.path.join(site, path)): problems.append(f"{f}: broken link {l}")
+    if f != "404.html":
+        if not 30 <= len(p.title or "") <= 60: problems.append(f"{f}: title is {len(p.title or '')} characters, aim for 30-60")
+        if not 110 <= len(p.desc or "") <= 160: problems.append(f"{f}: description is {len(p.desc or '')} characters, aim for 110-160")
+        want = BASE + ("" if f == "index.html" else f[:-5])
+        if p.canon != want: problems.append(f"{f}: canonical is {p.canon}, expected {want}")
+        titles.setdefault(p.title, []).append(f); titles.setdefault(p.desc, []).append(f)
+        videos = [d for d in map(json.loads, p.ld) if d.get("@type") == "VideoObject"]
+        if src.count("<video") != len(videos): problems.append(f"{f}: {src.count('<video')} videos but {len(videos)} VideoObject")
+        for v in videos:
+            for k in ("name", "thumbnailUrl", "uploadDate"):
+                if not v.get(k): problems.append(f"{f}: VideoObject without {k}")
     for blob in p.ld:
         try: json.loads(blob)
         except Exception as ex: problems.append(f"{f}: bad JSON-LD {ex}")
@@ -56,5 +70,8 @@ for f in files:
 try:
     doc = minidom.parse(os.path.join(site, "sitemap.xml")); print("sitemap urls", len(doc.getElementsByTagName("url")), "images", len(doc.getElementsByTagName("image:image")))
 except Exception as ex: problems.append(f"sitemap: {ex}")
+problems += [f"same title or description on {v}" for v in titles.values() if len(v) > 1]
+robots = os.path.join(site, "robots.txt")
+if not os.path.exists(robots) or BASE + "sitemap.xml" not in open(robots, encoding="utf-8").read(): problems.append("robots.txt: missing, or without the sitemap")
 print("PROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)
