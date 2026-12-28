@@ -10,7 +10,7 @@ Do NOT load: la source du site.
 
 ## Process
 1. Run `git add -A`, puis `git commit -m "<ce qui change>"`, puis `git push`.
-2. GitHub publie seul après le push. Si Cloudflare ne suit pas, lancer sa publication (Dépannage de la référence).
+2. Les deux hébergeurs publient seuls après le push.
 3. Run `python -I _tools/live.py`.
 
 ## Outputs
